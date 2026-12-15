@@ -351,9 +351,9 @@ function telaExame(id,antId){
     h("section",{class:"impr"},h("h1",{},"Ryodoraku"),imp),
     r.n<24?h("section",{class:"aviso"},"Sessão incompleta: "+r.n+" de 24 pontos. A média e a faixa usam só os pontos medidos e podem mudar."):null,
     h("section",{},h("div",{class:"nums"},h("div",{},h("b",{},r.media),"média, "+refM),h("div",{},h("b",{},qt(1)),"acima da faixa ▲"),h("div",{},h("b",{},qt(-1)),"abaixo da faixa ▼"),h("div",{},h("b",{},Object.values(r.dif).filter(Boolean).length),"canais com D≠E"),ant?h("div",{},h("b",{},ra.media),"média em "+dt(ant.data)):null),
-      h("p",{style:"margin-top:12px"},h("b",{},"Superior (mãos): "),qt(1,"m")+" ▲ e "+qt(-1,"m")+" ▼    ",h("b",{},"Inferior (pés): "),qt(1,"p")+" ▲ e "+qt(-1,"p")+" ▼"),dica?h("p",{},dica):null,
+      h("p",{style:"margin-top:12px"},h("b",{},"Superior (mãos): "),qt(1,"m")+" ▲ e "+qt(-1,"m")+" ▼\u2003\u2003",h("b",{},"Inferior (pés): "),qt(1,"p")+" ▲ e "+qt(-1,"p")+" ▼"),dica?h("p",{},dica):null,
       outros.length?h("div",{class:"np",style:"margin-top:14px;max-width:340px"},campo("Comparar com",sel([["","Nenhuma sessão"],...outros.map(e=>[e.id,dt(e.data)+", "+e.volt+" V"])],antId||"",{onchange:ev=>telaExame(id,ev.target.value)}))):null,
-      ant&&(ant.volt!==ex.volt||ant.ganho!==ex.ganho||ant.tempo!==ex.tempo||(ant.pts===2)!==(ex.pts===2))?h("p",{style:"margin-top:10px"},h("b",{},"Atenção: "),"as duas sessões têm voltagem, tempo, ganho ou pontos de medição diferentes; os valores não são diretamente comparáveis."):null),
+      ant&&(ant.volt!==ex.volt||(!(ant.norm&&ex.norm)&&ant.ganho!==ex.ganho)||ant.tempo!==ex.tempo||(ant.pts===2)!==(ex.pts===2))?h("p",{style:"margin-top:10px"},h("b",{},"Atenção: "),"as duas sessões têm voltagem, tempo, calibração ou pontos de medição diferentes; os valores não são diretamente comparáveis."):null),
     h("section",{},h("div",{class:"leg"},h("span",{},h("i",{style:"background:var(--dir)"}),"Direito"),h("span",{},h("i",{style:"background:var(--esq)"}),"Esquerdo"),h("span",{},h("i",{style:"background:#dff0e4;border-top:2px solid #14663a"}),"Média e faixa"),ant?h("span",{},h("i",{style:"background:#1f2433;height:3px;vertical-align:4px"}),"Sessão de "+dt(ant.data)):null,h("span",{},"▲ acima  ▼ abaixo")),h("div",{class:"rola"},grafico(ex,r,ant))),
     h("section",{},h("div",{class:"rola"},tab),h("p",{class:"sec",style:"margin-top:10px;font-size:13.5px"},"D≠E: diferença entre os lados maior que 40. * valor digitado. Critério de média e faixa do RDK NKL. Apoio à avaliação; não é diagnóstico médico.")),
     secTrat,
@@ -398,7 +398,7 @@ function telaSobre(){
       h("p",{},"Pontos de medição, ordem, normalização, referências e pontos reguladores: Eliane Lobo, Diagnóstico Bioenergético Ryodoraku, 1ª edição, 2021."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.2.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.2.1.")));
 }
 /* ---------- rotas ---------- */
 const ir=r=>{if(location.hash===r)rota();else location.hash=r};
