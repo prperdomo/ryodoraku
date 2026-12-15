@@ -107,6 +107,9 @@ const CANAIS=[
 const V11={m4:"ID4",m6:"IG4",p3:"R3",p4:"B64"},ptDe=(c,ex)=>ex.pts===2&&V11[c.id]||c.pt;
 // Pontos reguladores: [tonificação, dispersão, fonte]. Fonte: Lobo, 2021, cap. 10.
 const REG={m1:["P9","P5","P9"],m2:["PC9","PC7","PC7"],m3:["C9","C7","C7"],m4:["ID3","ID8","ID4"],m5:["TA3","TA10","TA4"],m6:["IG11","IG2","IG4"],p1:["BA2","BA5","BA3"],p2:["F8","F2","F3"],p3:["R7","R1","R3"],p4:["B67","B65","B64"],p5:["VB43","VB38","VB40"],p6:["E41","E45","E42"]};
+// Harmonização (Athayde): alternativa quando a alteração é discreta, há dúvida ou o ponto regulador incomoda.
+const HARM={m1:"P5",m2:"PC3",m3:"C3",m4:"ID8",m5:"TA10",m6:"IG11",p1:"BA9",p2:"F8",p3:"R10",p4:"B40",p5:"VB34",p6:"E36"};
+const DISCRETA=105; // critério do app: desvio de até 1,5 vez a faixa (70)
 const porId=Object.fromEntries(CANAIS.map(c=>[c.id,c]));
 const ORDEM=[];for(const l of"ed")for(const g of"mp")for(let i=1;i<=6;i++)ORDEM.push(g+i+l);
 const ladoTx={d:"direito",e:"esquerdo"};
@@ -351,9 +354,31 @@ function telaExame(id,antId){
   const qt=(n,g)=>Object.entries(r.fora).filter(([k,x])=>x===n&&(!g||k[0]===g)).length;
   const refM=r.media<30?"abaixo da referência de 30 a 60":r.media>60?"acima da referência de 30 a 60":"dentro da referência de 30 a 60";
   const dica=r.media<20?"Média abaixo de 20: com a normalização correta, o livro indica repetir com voltagem maior (18 ou 21 V).":r.media>100?"Média acima de 100: o livro indica repetir em 6 V.":"";
-  const trat=ORDEM.filter(k=>r.fora[k]).map(k=>{const c=porId[k.slice(0,2)];return{k,c,f:r.fora[k],d:Math.abs(pos(c.esc,V[k])-r.pm)}}).sort((a,b)=>a.f-b.f||(a.k[0]<b.k[0]?1:a.k[0]>b.k[0]?-1:0)||b.d-a.d);
-  const secTrat=h("section",{},h("h2",{},"Pontos reguladores"),trat.length?h("div",{class:"rola"},h("table",{class:"trat"},h("thead",{},h("tr",{},["Canal","Lado","Situação","Ponto regulador","Alternativa (ponto-fonte)"].map(x=>h("th",{scope:"col"},x)))),h("tbody",{},trat.map(({k,c,f})=>{const[to,se,fo]=REG[c.id],pt=f<0?to:se,yang=["m4","m5","m6","p4","p5","p6"].includes(c.id);return h("tr",{},h("td",{},h("b",{},c.sig)," "+c.nome),h("td",{},ladoTx[k[2]]),h("td",{},f<0?"▼ Deficiência":"▲ Excesso"),h("td",{},h("b",{},(f<0?"Tonificar ":"Dispersar ")+pt)),h("td",{},yang&&f<0?"não indicada":fo===pt?"é o próprio ponto":fo))})))):h("p",{},"Todos os pontos medidos estão dentro da faixa."),
-    trat.length?h("p",{class:"sec",style:"margin-top:10px;font-size:13.5px"},"Ordem sugerida: primeiro as deficiências, depois os membros inferiores e os maiores desvios. Trate só o lado alterado; não é preciso tratar todos os canais na mesma sessão. Em gestantes, não use estes pontos sem avaliação: B67, por exemplo, é classicamente evitado. Fonte: Lobo, 2021 (o alerta para gestantes é do app)."):null);
+  const trat=CANAIS.flatMap(c=>{
+    const l=["d","e"].filter(x=>r.fora[c.id+x]).map(x=>({c,f:r.fora[c.id+x],lado:ladoTx[x],d:Math.abs(pos(c.esc,V[c.id+x])-r.pm)}));
+    return l.length===2&&l[0].f===l[1].f?[{...l[0],lado:"direito e esquerdo",d:Math.max(l[0].d,l[1].d)}]:l;
+  }).sort((a,b)=>a.f-b.f||(a.c.id[0]<b.c.id[0]?1:a.c.id[0]>b.c.id[0]?-1:0)||b.d-a.d);
+  const linhaTrat=({c,f,lado,d})=>{
+    const[to,se,fo]=REG[c.id],pt=f<0?to:se,ha=HARM[c.id],yang=["m4","m5","m6","p4","p5","p6"].includes(c.id),leve=d<=DISCRETA;
+    return h("tr",{},h("td",{},h("b",{},c.sig)," "+c.nome),h("td",{},lado),h("td",{},(f<0?"▼ Deficiência":"▲ Excesso")+(leve?" discret"+(f<0?"a":"o"):"")),h("td",{},h("b",{},(f<0?"Tonificar ":"Dispersar ")+pt)),
+      h("td",{},ha===pt?"mesmo ponto ("+ha+")":leve?h("b",{},ha):ha),h("td",{},yang&&f<0?"não indicado":fo===pt?"mesmo ponto ("+fo+")":fo));
+  };
+  const tabela=(cl,cab,linhas)=>h("div",{class:"rola"},h("table",{class:cl},h("thead",{},h("tr",{},cab.map(x=>h("th",{scope:"col"},x)))),h("tbody",{},linhas)));
+  const semEA=p.implante==="sim",perfil=r.media>60?"Média acima de 60: use poucos pontos, com estímulo mais forte nos reguladores e leve nos demais. Ao tonificar, mantenha o estímulo suave.":r.media<40?"Média abaixo de 40: use estímulo fraco nos reguladores e mais forte nos demais.":"Média entre 40 e 60: siga o estímulo indicado para cada ação.";
+  const nota=(...x)=>h("p",{class:"sec",style:"margin-top:8px;font-size:13.5px"},...x);
+  const secTrat=h("section",{},h("h2",{},"Prescrição de pontos"),trat.length?[
+    tabela("trat",["Canal","Lado","Situação","Ponto regulador","Harmonização","Ponto-fonte"],trat.map(linhaTrat)),
+    nota("Ordem sugerida: primeiro as deficiências, depois os membros inferiores e os maiores desvios. Trate só o lado alterado; não é preciso tratar todos os canais na mesma sessão."),
+    nota("Harmonização: alternativa ao ponto regulador quando a alteração é discreta (em negrito), quando há dúvida sobre excesso ou deficiência, ou quando o ponto regulador incomoda o paciente."),
+    h("h3",{style:"font-size:15px;margin:16px 0 6px"},"Estímulo"),h("p",{},perfil+(cfg.ajOn?" Esta média depende do ajuste RDK provisório.":"")),
+    tabela("trat",["Ação","Agulha e moxa",...(semEA?[]:["Eletroacupuntura","Caneta monopolar"])],[
+      ["Tonificar","Suave, superficial e breve; moxa","2 Hz em burst, 3 s ligado e 3 s desligado, 15 min","2 Hz por 5 s"],
+      ["Harmonizar","Não informado na fonte","2 Hz e 15 Hz alternados a cada 3 s, 20 min","15 Hz por 10 s"],
+      ["Dispersar","Mais forte, profundo e prolongado","100 Hz contínuo, 22 min","100 Hz por 20 s"]].map(l=>h("tr",{},l.slice(0,semEA?2:4).map((x,i)=>h("td",{},i?x:h("b",{},x)))))),
+    semEA?nota(h("b",{},"Eletroestimulação contraindicada: "),"paciente com implante eletrônico."):nota("Eletroacupuntura: onda bifásica, largura de pulso de 200 µs. Não use em quem tem marca-passo ou outro implante eletrônico; em epilepsia, arritmia ou gestação, só com avaliação. Não passe corrente através do tórax."),
+    nota("Em gestantes, não use estes pontos sem avaliação: B67, por exemplo, é classicamente evitado. Respeite a profundidade segura de cada ponto."),
+    nota("Fontes: pontos reguladores, Lobo (2021) e Athayde (Ryodoraku 2.0), que coincidem; ponto-fonte e ordem, Lobo; harmonização e estímulo, Athayde. São do app: os alertas de segurança e o limite de alteração discreta (até 1,5 vez a faixa).")
+  ]:h("p",{},"Todos os pontos medidos estão dentro da faixa."));
   tela(h("div",{class:"linha entre np"},h("div",{},h("h1",{},p.nome),h("span",{class:"sec"},dt(ex.data)+" | "+ex.volt+" V | "+num(ex.tempo)+" s")),h("div",{class:"linha"},h("button",{class:"pri",onclick:()=>print()},"Gerar PDF"),h("a",{class:"bt",href:"#/medir/"+id},r.n<24?"Continuar medição":"Corrigir pontos"),h("a",{class:"bt",href:"#/p/"+p.id},"Voltar"))),
     h("section",{class:"impr"},h("div",{class:"cab"},h("img",{src:"logo-perdomo.png",alt:"Logo Paulo Perdomo"}),h("div",{},h("h1",{},"Diagnóstico Ryodoraku"),h("div",{},"Mapeamento aplicado à acupuntura"),h("b",{},"Paulo Perdomo")),h("img",{src:"logo-mevcor.png",alt:"Logo MevCor"})),imp),
     r.n<24?h("section",{class:"aviso"},"Sessão incompleta: "+r.n+" de 24 pontos. A média e a faixa usam só os pontos medidos e podem mudar."):null,
@@ -400,16 +425,18 @@ function telaSobre(){
       h("p",{},"Ordem: mão e pé esquerdos, com o bastão de apoio na mão direita; depois mão e pé direitos, com o bastão na mão esquerda."),
       h("p",{},"Pele: feridas, suor e dermatite aumentam o valor. Sobre cicatriz, o valor cai; meça um pouco acima ou abaixo, na linha do canal.")),
     h("section",{},h("h2",{},"Como o resultado é calculado"),
-      h("p",{},"Média: soma dos valores dividida pela quantidade, sem casas decimais. Referência do livro: 30 a 60."),
+      h("p",{},"Média: soma dos valores dividida pela quantidade, sem casas decimais. Referência do livro: 30 a 60. A apostila de Athayde usa 40 a 60; o app segue o livro."),
       h("p",{},"Faixa fisiológica: 7 mm acima e 7 mm abaixo da média no gráfico. No app, são 70 unidades numa escala de 0 a 1000 própria de cada canal, como no RDK."),
       h("p",{},"D≠E: diferença maior que 40 entre os lados. É o limite do RDK; o livro não define um número."),
       h("p",{},"Ganho: 200 (corrente máxima do aparelho) dividido pelo valor lido com os bastões encostados. É a mesma fórmula do RDK, com mínimo de 1."),
       h("p",{},"Ajuste RDK: fator provisório que multiplica as leituras para aproximá-las do RDK. Não faz parte do livro nem do RDK. Pode ser mudado ou desligado no fim da tela de resultado.")),
     h("section",{},h("h2",{},"Fontes"),
       h("p",{},"Pontos de medição, ordem, normalização, referências e pontos reguladores: Eliane Lobo, Diagnóstico Bioenergético Ryodoraku, 1ª edição, 2021."),
+      h("p",{},"Pontos de harmonização e parâmetros de estímulo: Fabio B. Athayde, apostila do Curso de Eletrodiagnóstico em Acupuntura, Ryodoraku 2.0."),
+      h("p",{},"Divergência entre as fontes: no canal do Rim, Lobo mede em R4 e Athayde em R5. O app usa R4."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.4.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.5.")));
 }
 /* ---------- rotas ---------- */
 const ir=r=>{if(location.hash===r)rota();else location.hash=r};
