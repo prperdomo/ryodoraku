@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4f46e5">
+<title>Ryodoraku</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<style>
+:root{--ac:#4f46e5;--dir:#4f46e5;--esq:#d97706;--tx:#1f2433;--tx2:#555b70;--bd:#e1e4ee;--fundo:#f5f6fa}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--bd);padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;position:sticky;top:0;z-index:5}
+header>b{font-size:19px}
+nav{display:flex;gap:4px;flex:1}
+nav a{padding:6px 12px;border-radius:8px;color:var(--tx2);text-decoration:none}
+nav a.at{background:#eeedfd;color:#3730a3;font-weight:600}
+main{max-width:1060px;margin:0 auto;padding:20px;display:grid;gap:16px}
+main>*{min-width:0}
+section{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:18px}
+h1{font-size:23px;margin:0;overflow-wrap:anywhere}h2{font-size:17px;margin:0 0 10px}
+p{margin:0 0 10px}p:last-child{margin-bottom:0}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.entre{justify-content:space-between}
+.sec{color:var(--tx2)}
+button,.bt,select,input,textarea{font:inherit;color:inherit;border:1px solid #c5c9dc;border-radius:8px;background:#fff;padding:9px 14px}
+button,.bt{cursor:pointer;text-decoration:none;display:inline-block}
+button.pri,.bt.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button.per{color:#b3261e;border-color:#e4b9b6}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #a5a0f5;outline-offset:2px}
+input[type=file]{max-width:100%}
+label{display:grid;gap:3px;font-size:14px;color:var(--tx2)}
+label>input,label>select,label>textarea{font-size:16px;color:var(--tx);width:100%}
+label.cx{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--tx)}label.cx>input{width:auto}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.todo{grid-column:1/-1}
+.lista{display:grid;gap:8px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--bd);border-radius:10px;padding:12px 14px;text-decoration:none;color:inherit;background:#fff}
+a.item:hover{border-color:var(--ac)}
+.aviso{background:#fff8e6;border-color:#f0d890}.erro{background:#fdeeed;border-color:#efc1bd}
+.chip{font-size:14px;border:1px solid var(--bd);border-radius:20px;padding:4px 12px;background:#fff}
+.chip::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#a3a8ba;margin-right:7px}
+.chip.ok::before{background:#16894f}
+.medir{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+.ponto{font-size:30px;font-weight:700;line-height:1.2}
+.valor{font-size:92px;font-weight:700;line-height:1.1;text-align:center}
+.fase{text-align:center;font-weight:600;font-size:18px;min-height:27px}
+.trilho{height:16px;background:#e8eaf3;border-radius:8px;overflow:hidden;margin:10px 0 14px}.trilho>div{height:100%;width:0;background:var(--ac)}
+.cels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;align-items:center}
+.cels>span{font-size:14px}.cels button{padding:6px;text-align:center}
+.cels button.at{border:2px solid var(--ac);background:#eeedfd;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{color:var(--tx2);font-weight:600;font-size:13.5px}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td.fora{font-weight:700}
+.rola{overflow-x:auto}
+.rola svg{min-width:720px;width:100%;height:auto;display:block}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--tx2);margin-bottom:8px}
+.leg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.nums{display:flex;flex-wrap:wrap;gap:10px 30px}.nums div{color:var(--tx2);font-size:14px}.nums b{display:block;color:var(--tx);font-size:25px;line-height:1.2}
+#dica{position:fixed;pointer-events:none;background:#1f2433;color:#fff;border-radius:8px;padding:8px 11px;font-size:14px;z-index:9;white-space:pre-line}
+dialog{border:0;border-radius:14px;padding:22px;max-width:460px;box-shadow:0 20px 60px #0005}dialog::backdrop{background:#1f243380}
+.impr{display:none}
+@media(max-width:760px){.medir{grid-template-columns:minmax(0,1fr)}main{padding:12px}header{padding:10px 12px}.valor{font-size:72px}}
+@media print{@page{size:A4;margin:12mm}body{background:#fff;font-size:12px}header,.np,#dica{display:none!important}.impr{display:block}main{display:block;padding:0;max-width:none}
+section{border:0;padding:0;margin:0 0 12px;border-radius:0;break-inside:avoid}.rola{overflow:visible}.rola svg{min-width:0}table{font-size:11px}th,td{padding:2.5px 6px;font-size:11px}.nums b{font-size:17px}h1{font-size:19px}p.sec{font-size:11px!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><b>Ryodoraku</b><nav><a href="#/">Pacientes</a><a href="#/backup">Backup</a><a href="#/sobre">Sobre</a></nav><span id="chip" class="chip" role="status">Aparelho desconectado</span><button id="con">Conectar</button></header>
+<main id="tela"></main>
+<div id="dica" hidden></div>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+/* ---------- conteúdo ---------- */
+// Escala de cada canal: posição no gráfico (0 a 1000) a cada 5 unidades de valor. Extraída da tabela padrão do RDK NKL 1.0.
+const E1=[0,62,110,148,186,222,259,292,325,356,387,418,448,476,506,532,561,584,608,630,653,676,698,716,738,758,778,796,815,834,852,869,886,904,920,935,953,965,978,990,1000],
+E2=[0,71,117,159,200,237,276,312,348,382,416,448,480,512,542,568,595,620,644,669,693,716,739,761,782,803,822,841,860,880,899,917,934,952,969,984,1000],
+E3=[0,82,130,178,224,269,314,355,396,438,477,513,547,578,609,641,671,697,726,752,779,803,826,851,873,893,914,934,955,974,992,1000],
+E5=[0,54,102,138,173,206,239,273,307,339,369,398,425,453,482,508,533,556,582,604,627,647,668,688,709,728,746,766,785,803,821,837,853,872,888,903,918,933,949,962,975,987,1000],
+EB=[0,68,123,168,209,250,291,330,367,404,438,472,504,536,566,594,621,648,674,699,723,745,768,791,814,835,855,876,896,915,934,952,969,985,1000],
+F2=[0,83,140,197,251,302,350,396,441,482,523,560,597,630,665,697,727,758,787,815,840,867,892,915,940,962,982,1000],
+F4=[0,78,130,175,221,264,308,348,388,424,466,501,536,565,596,626,657,684,709,736,761,786,809,832,855,877,899,919,938,958,979,1000],
+F6=[0,83,137,184,232,278,324,366,407,447,485,523,558,589,621,650,679,707,734,761,786,811,837,862,885,908,929,950,968,985,1000];
+const CANAIS=[
+["m1","H1","P","Pulmão","P9","prega palmar do punho, lado do polegar, ao lado da artéria radial",E1],
+["m2","H2","PC","Pericárdio","PC7","meio da prega palmar do punho, entre os dois tendões",E2],
+["m3","H3","C","Coração","C7","prega palmar do punho, lado do dedo mínimo, junto ao tendão",E3],
+["m4","H4","ID","Intestino Delgado","ID5","borda do punho do lado do dedo mínimo, na depressão após a ponta da ulna",E2],
+["m5","H5","TA","Triplo Aquecedor","TA4","dorso do punho, na linha do dedo anular, na depressão ao lado do tendão",E5],
+["m6","H6","IG","Intestino Grosso","IG5","dorso do punho, lado do polegar, na tabaqueira anatômica",E5],
+["p1","F1","BP","Baço-Pâncreas","BP3","borda interna do pé, logo atrás da articulação do hálux",EB],
+["p2","F2","F","Fígado","F3","dorso do pé, entre o 1º e o 2º metatarsos",F2],
+["p3","F3","R","Rim","R4","face interna do calcanhar, atrás e abaixo do maléolo medial",EB],
+["p4","F4","B","Bexiga","B65","borda externa do pé, logo atrás da articulação do dedo mínimo",F4],
+["p5","F5","VB","Vesícula Biliar","VB40","à frente e abaixo do maléolo lateral, na linha do 4º dedo",F2],
+["p6","F6","E","Estômago","E42","ponto mais alto do dorso do pé, onde pulsa a artéria",F6]
+].map(([id,cod,sig,nome,pt,local,esc])=>({id,cod,sig,nome,pt,local,esc}));
+const porId=Object.fromEntries(CANAIS.map(c=>[c.id,c]));
+const ORDEM=[];for(const g of"mp")for(const l of"de")for(let i=1;i<=6;i++)ORDEM.push(g+i+l);
+const ladoTx={d:"direito",e:"esquerdo"};
+const nomePt=k=>porId[k.slice(0,2)].sig+" "+(k[0]==="m"?(k[2]==="d"?"mão direita":"mão esquerda"):(k[2]==="d"?"pé direito":"pé esquerdo"));
+/* ---------- cálculo (mesmo critério do RDK) ---------- */
+const FAIXA=70,DIF=40;
+function pos(esc,v){const i=v/5,a=Math.floor(i);if(v<=0)return 0;return a>=esc.length-1?1000:esc[a]+(esc[a+1]-esc[a])*(i-a)}
+function inv(esc,p){if(p<=0)return 0;for(let i=1;i<esc.length;i++)if(esc[i]>=p)return 5*(i-1+(p-esc[i-1])/(esc[i]-esc[i-1]));return 5*(esc.length-1)}
+function calc(ex){
+  const vs=ORDEM.map(k=>ex.v[k]).filter(v=>v>0);
+  if(!vs.length)return{n:0,fora:{},dif:{}};
+  const media=Math.trunc(vs.reduce((a,b)=>a+b,0)/vs.length),pm=pos(EB,media),fora={},dif={};
+  for(const k of ORDEM){const v=ex.v[k];if(!(v>0))continue;const p=pos(porId[k.slice(0,2)].esc,v);fora[k]=p>pm+FAIXA?1:p<pm-FAIXA?-1:0}
+  for(const c of CANAIS){const d=ex.v[c.id+"d"],e=ex.v[c.id+"e"];if(d>0&&e>0)dif[c.id]=Math.abs(d-e)>DIF}
+  return{n:vs.length,media,pm,fora,dif}
+}
+/* ---------- dados ---------- */
+const CH="ryodoraku:v1";
+let db=ler();
+function ler(){try{const d=JSON.parse(localStorage.getItem(CH));if(d&&Array.isArray(d.pacientes)&&Array.isArray(d.exames))return d}catch(e){}return{pacientes:[],exames:[]}}
+function gravar(){try{localStorage.setItem(CH,JSON.stringify(db));return true}catch(e){avisar("Não foi possível salvar: "+e.message+". Faça um backup agora.");return false}}
+const cfg=Object.assign({volt:12,tempo:1,ganho:1,som:true,voz:false},JSON.parse(localStorage.getItem(CH+":cfg")||"{}"));
+const gravaCfg=()=>localStorage.setItem(CH+":cfg",JSON.stringify(cfg));
+const novoId=()=>crypto.randomUUID();
+const pac=id=>db.pacientes.find(p=>p.id===id),exa=id=>db.exames.find(e=>e.id===id);
+const examesDe=id=>db.exames.filter(e=>e.pid===id).sort((a,b)=>b.data.localeCompare(a.data));
+const dt=s=>new Date(s).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+const dia=s=>s.split("-").reverse().join("/");
+function idade(n,em){if(!n)return"";const a=new Date(n+"T00:00"),b=new Date(em||Date.now());let i=b.getFullYear()-a.getFullYear();if(b.getMonth()<a.getMonth()||b.getMonth()===a.getMonth()&&b.getDate()<a.getDate())i--;return i+(i===1?" ano":" anos")}
+const num=v=>String(v).replace(".",",");
+const semAc=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+/* ---------- interface ---------- */
+const $=id=>document.getElementById(id);
+function h(t,a,...f){const e=document.createElement(t);for(const k in a||{}){const v=a[k];if(v==null||v===false)continue;if(k.startsWith("on"))e[k]=v;else if(k==="value")e.value=v;else e.setAttribute(k,v===true?"":v)}e.append(...f.flat().filter(x=>x!=null&&x!==false));return e}
+const campo=(rot,el,cl)=>h("label",{class:cl},rot,el);
+const sel=(ops,v,a)=>{const s=h("select",a,ops.map(([x,t])=>h("option",{value:x},t)));s.value=v;return s};
+function dialogo(tx,botoes){return new Promise(r=>{const d=$("dlg");d.replaceChildren(h("p",{},tx),h("div",{class:"linha"},botoes.map(([t,v,c])=>h("button",{class:c,onclick:()=>{d.onclose=null;d.close();r(v)}},t))));d.onclose=()=>r(false);d.showModal()})}
+const avisar=t=>dialogo(t,[["Entendi",true,"pri"]]);
+const confirmar=(t,b,c)=>dialogo(t,[["Cancelar",false],[b,true,c||"pri"]]);
+function baixar(nome,tx){const a=h("a",{href:URL.createObjectURL(new Blob([tx],{type:"application/json"})),download:nome});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function tela(...f){$("dica").hidden=true;$("tela").replaceChildren(...f.flat().filter(Boolean))}
+/* ---------- aparelho ---------- */
+const VID=0x16c0,PID=0x05dc;
+let dev=null,saiu=null;
+function chip(t,ok){$("chip").textContent=t;$("chip").className="chip"+(ok?" ok":"");$("con").hidden=!!ok;if(saiu)saiu()}
+async function pedir(v){
+  const d=dev;if(!d)throw new Error("aparelho desconectado");let t;
+  const lim=new Promise((_,r)=>t=setTimeout(()=>r(new Error("sem resposta")),5000));
+  try{
+    const r=await Promise.race([d.controlTransferIn({requestType:"vendor",recipient:"device",request:0,value:v,index:0},50),lim]);
+    if(r.status!=="ok"||!r.data||r.data.byteLength<2)throw new Error("resposta inválida");
+    return r.data.getUint8(1);
+  }finally{clearTimeout(t)}
+}
+async function abrir(d){
+  await d.open();if(!d.configuration)await d.selectConfiguration(1);await d.claimInterface(0);
+  dev=d;await pedir(6);chip("Aparelho conectado",true);
+}
+async function falhou(d,e){dev=null;chip("Aparelho desconectado");try{await d.close()}catch(x){}return e.message}
+$("con").onclick=async()=>{
+  if(!navigator.usb)return avisar("Este navegador não tem acesso à USB. Use o Chrome, pelo endereço https.");
+  let d;try{d=await navigator.usb.requestDevice({filters:[{vendorId:VID,productId:PID}]})}catch(e){if(e.name!=="NotFoundError")avisar("O Chrome bloqueou a USB: "+e.message);return}
+  try{await abrir(d)}catch(e){const m=await falhou(d,e);avisar("Não foi possível abrir o aparelho: "+m+". Feche outras abas que o usem, reconecte o cabo e tente de novo.")}
+};
+if(navigator.usb){
+  const auto=async d=>{if(!dev&&d.vendorId===VID&&d.productId===PID)try{await abrir(d)}catch(e){await falhou(d,e)}};
+  navigator.usb.getDevices().then(l=>{if(l[0])auto(l[0])}).catch(()=>{});
+  navigator.usb.addEventListener("connect",e=>auto(e.device));
+  navigator.usb.addEventListener("disconnect",e=>{if(e.device===dev){dev=null;chip("Aparelho desconectado")}});
+}
+let ac;
+function bipe(f,ms){if(!cfg.som)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
+function falar(t){if(!cfg.voz||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";speechSynthesis.speak(u)}
+/* ---------- pacientes ---------- */
+function telaPacientes(){
+  const lista=h("div",{class:"lista"}),q=h("input",{type:"search",placeholder:"Buscar paciente","aria-label":"Buscar paciente",style:"flex:1;min-width:180px"});
+  const pinta=()=>{const t=semAc(q.value),l=db.pacientes.filter(p=>semAc(p.nome).includes(t)).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+    lista.replaceChildren(...l.map(p=>{const e=examesDe(p.id);return h("a",{class:"item",href:"#/p/"+p.id},h("span",{},h("b",{},p.nome),p.nasc?h("span",{class:"sec"},"  "+idade(p.nasc)):null),h("span",{class:"sec"},e.length?e.length+(e.length>1?" sessões":" sessão")+", última em "+dt(e[0].data):"Sem sessões"))}));
+    if(!l.length)lista.append(h("p",{class:"sec"},db.pacientes.length?"Nenhum paciente com esse nome.":"Cadastre o primeiro paciente para começar."))};
+  q.oninput=pinta;pinta();
+  tela(h("div",{class:"linha entre"},h("h1",{},"Pacientes"),h("a",{class:"bt pri",href:"#/novo"},"Novo paciente")),lembrete(),h("section",{},h("div",{class:"linha",style:"margin-bottom:12px"},q),lista));
+}
+function lembrete(){const u=localStorage.getItem(CH+":bkp"),n=db.exames.filter(e=>!u||e.mod>u).length;return n>=5?h("section",{class:"aviso"},"Há "+n+" sessões sem backup. ",h("a",{href:"#/backup"},"Fazer backup")):null}
+function telaCadastro(id){
+  const p=id?pac(id):{};if(!p)return ir("#/");
+  const c={nome:h("input",{required:true,value:p.nome||"",autocomplete:"off"}),nasc:h("input",{type:"date",value:p.nasc||"",max:new Date().toISOString().slice(0,10)}),sexo:sel([["","Não informado"],["F","Feminino"],["M","Masculino"],["O","Outro"]],p.sexo||""),contato:h("input",{value:p.contato||"",autocomplete:"off"}),implante:sel([["","Não perguntado"],["nao","Não tem"],["sim","Tem"]],p.implante||""),obs:h("textarea",{rows:3,value:p.obs||""})};
+  const f=h("form",{class:"grade",onsubmit:ev=>{ev.preventDefault();const n=c.nome.value.trim();if(!n)return;const novo={...p,id:p.id||novoId(),mod:new Date().toISOString()};for(const k in c)novo[k]=c[k].value.trim();
+    db.pacientes=db.pacientes.filter(x=>x.id!==novo.id).concat(novo);if(gravar())ir("#/p/"+novo.id)}},
+    campo("Nome",c.nome,"todo"),campo("Nascimento",c.nasc),campo("Sexo",c.sexo),campo("Contato",c.contato),campo("Marca-passo ou implante eletrônico",c.implante),campo("Observações",c.obs,"todo"),
+    h("div",{class:"linha todo"},h("button",{class:"pri"},"Salvar"),h("a",{class:"bt",href:id?"#/p/"+id:"#/"},"Cancelar")));
+  tela(h("h1",{},id?"Editar paciente":"Novo paciente"),h("section",{},f));if(!id)c.nome.focus();
+}
+function telaPaciente(id){
+  const p=pac(id);if(!p)return ir("#/");const l=examesDe(id);
+  tela(h("div",{class:"linha entre"},h("h1",{},p.nome),h("div",{class:"linha"},h("button",{class:"pri",onclick:()=>novaSessao(id)},"Nova sessão"),h("a",{class:"bt",href:"#/editar/"+id},"Editar"),h("button",{class:"per",onclick:async()=>{if(await confirmar("Excluir "+p.nome+" e "+l.length+" sessão(ões)? Isso não pode ser desfeito.","Excluir","per")){db.pacientes=db.pacientes.filter(x=>x.id!==id);db.exames=db.exames.filter(x=>x.pid!==id);gravar();ir("#/")}}},"Excluir"))),
+    p.implante==="sim"?h("section",{class:"erro"},"Tem marca-passo ou implante eletrônico: a leitura pelo aparelho fica bloqueada."):null,
+    h("section",{class:"sec"},[p.nasc&&dia(p.nasc)+" ("+idade(p.nasc)+")",{F:"Feminino",M:"Masculino",O:"Outro"}[p.sexo],p.contato].filter(Boolean).join(" | ")||"Sem dados complementares",p.obs?h("p",{style:"margin-top:8px;white-space:pre-wrap"},p.obs):null),
+    h("section",{},h("h2",{},"Sessões"),h("div",{class:"lista"},l.length?l.map(e=>{const r=calc(e);return h("a",{class:"item",href:(r.n<24?"#/medir/":"#/exame/")+e.id},h("b",{},dt(e.data)),h("span",{class:"sec"},r.n<24?"Incompleta: "+r.n+" de 24 pontos":"Média "+r.media+" | "+e.volt+" V"))}):h("p",{class:"sec"},"Nenhuma sessão ainda."))));
+}
+function novaSessao(pid){const a=new Date().toISOString(),e={id:novoId(),pid,data:a,mod:a,volt:cfg.volt,tempo:cfg.tempo,ganho:cfg.ganho,v:{},man:{}};db.exames.push(e);if(gravar())ir("#/medir/"+e.id)}
+/* ---------- medição ---------- */
+let giro=0;
+function telaMedir(id){
+  const ex=exa(id),p=ex&&pac(ex.pid);if(!p)return ir("#/");
+  const meu=++giro;let ativo=false,at=ORDEM.find(k=>!(ex.v[k]>0))||ORDEM[0],trava=null;
+  const salvar=()=>{ex.mod=new Date().toISOString();return gravar()};
+  const tPonto=h("div",{class:"ponto"}),tLocal=h("p",{class:"sec"}),tValor=h("div",{class:"valor"},"--"),tFase=h("div",{class:"fase",role:"status"}),barra=h("div"),cont=h("span",{class:"sec"}),cels=h("div",{class:"cels"});
+  const bIni=h("button",{class:"pri",onclick:()=>ativo?parar():iniciar()}),bRes=h("a",{class:"bt",href:"#/exame/"+id},"Ver resultado");
+  const man=h("input",{type:"number",min:1,max:255,step:1,style:"width:110px","aria-label":"Valor digitado"});
+  const sV=sel([[6,"6 volts"],[12,"12 volts"],[18,"18 volts"],[21,"21 volts"]],ex.volt,{onchange:ev=>{ex.volt=cfg.volt=+ev.target.value;gravaCfg();salvar()}});
+  const sT=sel([.5,.75,1,1.5,2,2.5,3,4,5].map(x=>[x,num(x)+" s"]),ex.tempo,{onchange:ev=>{ex.tempo=cfg.tempo=+ev.target.value;gravaCfg();salvar()}});
+  const iG=h("input",{type:"number",min:1,max:5,step:.001,value:ex.ganho,onchange:ev=>{const g=+ev.target.value;ex.ganho=cfg.ganho=g>=1&&g<=5?g:1;ev.target.value=ex.ganho;gravaCfg();salvar()}});
+  const cx=(k,t)=>h("label",{class:"cx"},h("input",{type:"checkbox",checked:cfg[k],onchange:ev=>{cfg[k]=ev.target.checked;gravaCfg()}}),t);
+  function pinta(){
+    const c=porId[at.slice(0,2)],n=calc(ex).n;
+    tPonto.textContent=c.sig+" "+ladoTx[at[2]]+" ("+c.pt+")";
+    tLocal.textContent=(at[0]==="m"?"Mão ":"Pé ")+(at[0]==="m"?(at[2]==="d"?"direita":"esquerda"):ladoTx[at[2]])+": "+c.local+".";
+    cont.textContent=n+" de 24 pontos";bIni.textContent=ativo?"Pausar leitura":"Iniciar leitura";bIni.disabled=!dev||p.implante==="sim";
+    sV.disabled=sT.disabled=iG.disabled=ativo||n>0;bRes.hidden=!n;bRes.className="bt"+(n===24?" pri":"");
+    cels.replaceChildren(h("b",{},"Canal"),h("b",{},"Direito"),h("b",{},"Esquerdo"),...CANAIS.flatMap(c=>[h("span",{},h("b",{},c.sig)," "+c.pt),...["d","e"].map(l=>{const k=c.id+l;return h("button",{class:k===at?"at":"","aria-label":nomePt(k)+(ex.v[k]?": "+ex.v[k]:": sem valor"),onclick:()=>{at=k;fase="soltar";ini=0;pinta()}},ex.v[k]>0?ex.v[k]+(ex.man[k]?"*":""):"--")})]));
+    if(!ativo){tFase.textContent=p.implante==="sim"?"Leitura bloqueada por implante eletrônico":dev?"Pronto para iniciar":"Conecte o aparelho ou digite os valores";tValor.textContent="--";barra.style.width=0}
+  }
+  function registra(v,manual){
+    ex.v[at]=v;if(manual)ex.man[at]=1;else delete ex.man[at];
+    if(!salvar()){parar();return}
+    const i=ORDEM.indexOf(at),prox=[...ORDEM.slice(i+1),...ORDEM.slice(0,i)].find(k=>!(ex.v[k]>0));
+    if(prox){at=prox;if(ativo)falar(nomePt(at))}else{parar();bipe(1300,500);falar("Medição concluída");tFase.textContent="Medição concluída"}
+    return prox;
+  }
+  let fase="soltar",ini=0;
+  async function iniciar(){
+    if(p.implante!=="nao"){
+      if(!await confirmar(p.nome+" tem marca-passo ou outro implante eletrônico? Só continue se a resposta for não.","Não tem, continuar"))return;
+      p.implante="nao";p.mod=new Date().toISOString();gravar();
+    }
+    if(meu!==giro||!dev||ativo)return;
+    ativo=true;fase="soltar";ini=0;pinta();falar(nomePt(at));bipe(660,80);
+    try{trava=await navigator.wakeLock.request("screen")}catch(e){}
+    let falhas=0;
+    while(ativo&&meu===giro){
+      const t0=performance.now();
+      try{
+        const x=await pedir(ex.volt);falhas=0;if(!ativo||meu!==giro)break;
+        const v=Math.trunc(x*ex.ganho),agora=performance.now();
+        tValor.textContent=v;
+        if(x<2){if(fase==="contato")barra.style.width=0;fase="tocar";ini=0}
+        else if(fase==="tocar"){fase="contato";ini=agora}
+        else if(fase==="contato"){
+          const s=(agora-ini)/1000;barra.style.width=Math.min(100,s/ex.tempo*100)+"%";
+          if(s>=ex.tempo){fase="soltar";bipe(1050,150);const prox=registra(v,false);barra.style.width=0;if(prox)pinta()}
+        }
+        if(ativo)tFase.textContent={soltar:"Afaste o eletrodo da pele",tocar:"Toque o ponto",contato:"Mantenha a pressão"}[fase];
+      }catch(e){if(!dev||++falhas>=5){parar();tFase.textContent="Leitura interrompida: "+e.message;break}}
+      await new Promise(r=>setTimeout(r,Math.max(0,100-(performance.now()-t0))));
+    }
+    if(ativo)parar();
+  }
+  function parar(){ativo=false;if(trava){trava.release().catch(()=>{});trava=null}if(meu===giro)pinta()}
+  saiu=()=>{if(meu===giro&&!ativo)pinta()};
+  const f=h("form",{class:"linha",onsubmit:ev=>{ev.preventDefault();const v=Math.trunc(+man.value);if(v>=1&&v<=255){registra(v,true);man.value="";fase="soltar";pinta();man.focus()}}},man,h("button",{},"Gravar valor digitado"));
+  pinta();
+  tela(h("div",{class:"linha entre"},h("div",{},h("h1",{},p.nome),h("span",{class:"sec"},"Sessão de "+dt(ex.data)+"  "),cont),h("div",{class:"linha"},bRes,h("a",{class:"bt",href:"#/p/"+p.id},"Sair"))),
+    h("div",{class:"medir"},h("section",{},tPonto,tLocal,tValor,h("div",{class:"trilho"},barra),tFase,h("div",{class:"linha",style:"justify-content:center;margin:14px 0"},bIni,h("button",{onclick:()=>{const i=ORDEM.indexOf(at);at=ORDEM[(i+23)%24];fase="soltar";pinta()}},"Anterior"),h("button",{onclick:()=>{const i=ORDEM.indexOf(at);at=ORDEM[(i+1)%24];fase="soltar";pinta()}},"Próximo")),f),
+    h("section",{},cels,h("p",{class:"sec",style:"margin-top:10px;font-size:14px"},"Toque num valor para medir de novo. * valor digitado."))),
+    h("section",{},h("h2",{},"Ajustes da sessão"),h("div",{class:"grade"},campo("Voltagem",sV),campo("Tempo por ponto",sT),campo("Ganho",iG),h("div",{class:"linha"},cx("som","Aviso sonoro"),cx("voz","Falar o ponto"))),h("p",{class:"sec",style:"margin-top:10px;font-size:14px"},"Voltagem, tempo e ganho ficam travados depois do primeiro valor, para que os 24 pontos sejam comparáveis.")));
+}
+/* ---------- gráfico ---------- */
+const s=(t,a,...f)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)e.setAttribute(k,a[k]);e.append(...f);return e};
+function grafico(ex,r,ant){
+  const X0=20,LC=80,H=470,TOPO=14,y=p=>TOPO+H-p/1000*H,W=X0+12*LC+20;
+  const g=s("svg",{viewBox:`0 0 ${W} ${TOPO+H+66}`,role:"img","aria-label":"Gráfico dos 12 canais, com média e faixa. Os valores estão na tabela abaixo.","font-family":"system-ui,sans-serif"});
+  g.append(s("rect",{x:X0,y:y(Math.min(1000,r.pm+FAIXA)),width:12*LC,height:y(Math.max(0,r.pm-FAIXA))-y(Math.min(1000,r.pm+FAIXA)),fill:"#dff0e4"}));
+  CANAIS.forEach((c,i)=>{
+    const x=X0+i*LC,m=x+LC/2+8;
+    if(i)g.append(s("line",{x1:x,x2:x,y1:TOPO,y2:TOPO+H,stroke:i===6?"#8c92a8":"#eceef5","stroke-width":i===6?1.5:1}));
+    for(let v=20;v<5*c.esc.length-4;v+=20){g.append(s("line",{x1:x+21,x2:x+26,y1:y(pos(c.esc,v)),y2:y(pos(c.esc,v)),stroke:"#c5c9dc"}),s("text",{x:x+19,y:y(pos(c.esc,v))+3.5,"text-anchor":"end","font-size":10,fill:"#6b7186"},String(v)))}
+    ["d","e"].forEach((l,j)=>{
+      const k=c.id+l,v=ex.v[k],bx=m-19+j*20;
+      if(v>0){const a=y(pos(c.esc,v)),b=TOPO+H,q=Math.min(4,b-a);
+        g.append(s("path",{d:`M${bx} ${b}V${a+q}Q${bx} ${a} ${bx+q} ${a}H${bx+18-q}Q${bx+18} ${a} ${bx+18} ${a+q}V${b}Z`,fill:l==="d"?"#4f46e5":"#d97706"}));
+        const t=ant&&ant.v[k]>0?y(pos(c.esc,ant.v[k])):1e9,my=t<a+3&&t>a-22?t-5:a-5;
+        if(r.fora[k])g.append(s("text",{x:bx+9,y:Math.max(11,my),"text-anchor":"middle","font-size":13,fill:"#1f2433"},r.fora[k]>0?"▲":"▼"))}
+      if(ant&&ant.v[k]>0){const a=y(pos(c.esc,ant.v[k]));g.append(s("line",{x1:bx-1,x2:bx+19,y1:a,y2:a,stroke:"#fff","stroke-width":6}),s("line",{x1:bx-1,x2:bx+19,y1:a,y2:a,stroke:"#1f2433","stroke-width":2.5}))}
+    });
+    g.append(s("text",{x:m,y:TOPO+H+20,"text-anchor":"middle","font-size":16,"font-weight":700,fill:"#1f2433"},c.sig),s("text",{x:m,y:TOPO+H+37,"text-anchor":"middle","font-size":12,fill:"#555b70"},c.cod+" "+c.pt));
+    if(r.dif[c.id])g.append(s("text",{x:m,y:TOPO+H+54,"text-anchor":"middle","font-size":12,"font-weight":700,fill:"#1f2433"},"D≠E"));
+  });
+  g.append(s("line",{x1:X0,x2:X0+12*LC,y1:TOPO+H,y2:TOPO+H,stroke:"#8c92a8"}),s("line",{x1:X0,x2:X0+12*LC,y1:y(r.pm),y2:y(r.pm),stroke:"#14663a","stroke-width":2}));
+  CANAIS.forEach((c,i)=>{const z=s("rect",{x:X0+i*LC,y:TOPO,width:LC,height:H+60,fill:"transparent"});
+    z.onpointermove=ev=>{const d=$("dica"),f=k=>(ex.v[k]||"--")+(r.fora[k]>0?" ▲":r.fora[k]<0?" ▼":"")+(ant&&ant.v[k]?" (antes "+ant.v[k]+")":"");d.textContent=c.nome+"\nDireito: "+f(c.id+"d")+"\nEsquerdo: "+f(c.id+"e");d.hidden=false;d.style.left=Math.min(innerWidth-d.offsetWidth-8,ev.clientX+14)+"px";d.style.top=Math.max(8,ev.clientY-80)+"px"};
+    z.onpointerleave=()=>$("dica").hidden=true;g.append(z)});
+  return g;
+}
+/* ---------- resultado ---------- */
+function telaExame(id,antId){
+  const ex=exa(id),p=ex&&pac(ex.pid);if(!p)return ir("#/");
+  const r=calc(ex);if(!r.n)return ir("#/medir/"+id);
+  const outros=examesDe(p.id).filter(e=>e.id!==id&&calc(e).n),ant=outros.find(e=>e.id===antId),ra=ant&&calc(ant);
+  document.title="Ryodoraku - "+p.nome+" - "+new Date(ex.data).toLocaleDateString("pt-BR").replaceAll("/","-");
+  const camp=(k,rot,a)=>campo(rot,h("input",{value:ex[k]||"",...a,onchange:ev=>{ex[k]=ev.target.value.trim();ex.mod=new Date().toISOString();gravar();imp.replaceChildren(...dados())}}));
+  const dados=()=>[[p.nome,p.nasc&&idade(p.nasc,ex.data),dt(ex.data)].filter(Boolean).join(" | "),h("br"),[ex.volt+" V",num(ex.tempo)+" s por ponto","ganho "+num(ex.ganho),ex.pa&&"PA "+ex.pa,ex.tp&&"paciente "+ex.tp+" °C",ex.ta&&"ambiente "+ex.ta+" °C"].filter(Boolean).join(" | "),ex.obs?h("p",{style:"white-space:pre-wrap;margin-top:6px"},ex.obs):""];
+  const imp=h("div",{},...dados());
+  const obs=h("textarea",{rows:3,value:ex.obs||"",onchange:ev=>{ex.obs=ev.target.value.trim();ex.mod=new Date().toISOString();gravar();imp.replaceChildren(...dados())}});
+  const cel=k=>{const f=r.fora[k];return h("td",{class:f?"fora":""},ex.v[k]>0?ex.v[k]+(ex.man[k]?"*":"")+(f>0?" ▲":f<0?" ▼":""):"--")};
+  const dl=k=>{const a=ant.v[k],b=ex.v[k];return h("td",{},a>0&&b>0?a+" ("+(b-a>0?"+":"")+(b-a)+")":a>0?String(a):"--")};
+  const tab=h("table",{},h("thead",{},h("tr",{},["Canal","Ponto","Direito","Esquerdo","Diferença","Faixa do canal",...(ant?["Antes D (variação)","Antes E (variação)"]:[])].map(t=>h("th",{scope:"col"},t)))),
+    h("tbody",{},CANAIS.map(c=>{const d=ex.v[c.id+"d"],e=ex.v[c.id+"e"],x=r.dif[c.id];return h("tr",{},h("td",{},h("b",{},c.sig)," "+c.nome),h("td",{},c.pt),cel(c.id+"d"),cel(c.id+"e"),h("td",{class:x?"fora":""},d>0&&e>0?Math.abs(d-e)+(x?" D≠E":""):"--"),h("td",{},Math.round(inv(c.esc,r.pm-FAIXA))+" a "+Math.round(inv(c.esc,r.pm+FAIXA))),ant?dl(c.id+"d"):null,ant?dl(c.id+"e"):null)})));
+  const qt=n=>Object.values(r.fora).filter(x=>x===n).length;
+  tela(h("div",{class:"linha entre np"},h("div",{},h("h1",{},p.nome),h("span",{class:"sec"},dt(ex.data)+" | "+ex.volt+" V | "+num(ex.tempo)+" s")),h("div",{class:"linha"},h("button",{class:"pri",onclick:()=>print()},"Gerar PDF"),h("a",{class:"bt",href:"#/medir/"+id},r.n<24?"Continuar medição":"Corrigir pontos"),h("a",{class:"bt",href:"#/p/"+p.id},"Voltar"))),
+    h("section",{class:"impr"},h("h1",{},"Ryodoraku"),imp),
+    r.n<24?h("section",{class:"aviso"},"Sessão incompleta: "+r.n+" de 24 pontos. A média e a faixa usam só os pontos medidos e podem mudar."):null,
+    h("section",{},h("div",{class:"nums"},h("div",{},h("b",{},r.media),"média"),h("div",{},h("b",{},qt(1)),"acima da faixa ▲"),h("div",{},h("b",{},qt(-1)),"abaixo da faixa ▼"),h("div",{},h("b",{},Object.values(r.dif).filter(Boolean).length),"canais com D≠E"),ant?h("div",{},h("b",{},ra.media),"média em "+dt(ant.data)):null),
+      outros.length?h("div",{class:"np",style:"margin-top:14px;max-width:340px"},campo("Comparar com",sel([["","Nenhuma sessão"],...outros.map(e=>[e.id,dt(e.data)+", "+e.volt+" V"])],antId||"",{onchange:ev=>telaExame(id,ev.target.value)}))):null,
+      ant&&(ant.volt!==ex.volt||ant.ganho!==ex.ganho||ant.tempo!==ex.tempo)?h("p",{style:"margin-top:10px"},h("b",{},"Atenção: "),"as duas sessões têm voltagem, tempo ou ganho diferentes; os valores não são diretamente comparáveis."):null),
+    h("section",{},h("div",{class:"leg"},h("span",{},h("i",{style:"background:var(--dir)"}),"Direito"),h("span",{},h("i",{style:"background:var(--esq)"}),"Esquerdo"),h("span",{},h("i",{style:"background:#dff0e4;border-top:2px solid #14663a"}),"Média e faixa"),ant?h("span",{},h("i",{style:"background:#1f2433;height:3px;vertical-align:4px"}),"Sessão de "+dt(ant.data)):null,h("span",{},"▲ acima  ▼ abaixo")),h("div",{class:"rola"},grafico(ex,r,ant))),
+    h("section",{},h("div",{class:"rola"},tab),h("p",{class:"sec",style:"margin-top:10px;font-size:13.5px"},"D≠E: diferença entre os lados maior que 40. * valor digitado. Critério de média e faixa do RDK NKL. Apoio à avaliação; não é diagnóstico médico.")),
+    h("section",{class:"np"},h("h2",{},"Dados da sessão"),h("div",{class:"grade"},camp("pa","Pressão arterial",{placeholder:"120/80"}),camp("tp","Temperatura do paciente (°C)",{inputmode:"decimal"}),camp("ta","Temperatura ambiente (°C)",{inputmode:"decimal"}),campo("Observações",obs,"todo"))),
+    h("div",{class:"np"},h("button",{class:"per",onclick:async()=>{if(await confirmar("Excluir a sessão de "+dt(ex.data)+"? Isso não pode ser desfeito.","Excluir","per")){db.exames=db.exames.filter(e=>e.id!==id);gravar();ir("#/p/"+p.id)}}},"Excluir sessão")));
+}
+/* ---------- backup e sobre ---------- */
+function validar(d){
+  const tx=x=>typeof x==="string"&&x.length>0;
+  if(!d||d.app!=="ryodoraku"||!Array.isArray(d.pacientes)||!Array.isArray(d.exames))return false;
+  return d.pacientes.every(p=>p&&tx(p.id)&&tx(p.nome)&&tx(p.mod))&&d.exames.every(e=>e&&tx(e.id)&&tx(e.pid)&&tx(e.mod)&&!isNaN(Date.parse(e.data))&&e.v&&typeof e.v==="object"&&e.man&&typeof e.man==="object"&&[6,12,18,21].includes(e.volt)&&e.tempo>0&&e.ganho>=1&&Object.entries(e.v).every(([k,v])=>ORDEM.includes(k)&&Number.isFinite(v)));
+}
+function telaBackup(){
+  const u=localStorage.getItem(CH+":bkp"),arq=h("input",{type:"file",accept:".json,application/json",onchange:async()=>{
+    const f=arq.files[0];if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(e){}arq.value="";
+    if(!validar(d))return avisar("Este arquivo não é um backup válido do Ryodoraku. Nada foi alterado.");
+    if(!await confirmar("Juntar "+d.pacientes.length+" paciente(s) e "+d.exames.length+" sessão(ões) aos dados atuais? Em caso de repetição, fica a versão mais recente.","Restaurar"))return;
+    const antes=JSON.stringify(db),junta=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));for(const x of b)if(!m.has(x.id)||m.get(x.id).mod<x.mod)m.set(x.id,x);return[...m.values()]};
+    db.pacientes=junta(db.pacientes,d.pacientes);db.exames=junta(db.exames,d.exames).filter(e=>pac(e.pid));
+    if(!gravar()){db=JSON.parse(antes);return}await avisar("Backup restaurado.");telaBackup()}});
+  tela(h("h1",{},"Backup"),
+    h("section",{},h("h2",{},"Salvar"),h("p",{},"Os dados ficam só neste navegador. Limpar os dados do Chrome ou trocar de Chromebook apaga tudo, então salve uma cópia com frequência."),h("p",{class:"sec"},db.pacientes.length+" paciente(s) e "+db.exames.length+" sessão(ões). "+(u?"Último backup: "+dt(u)+".":"Nenhum backup feito ainda.")),
+      h("button",{class:"pri",onclick:()=>{const a=new Date().toISOString();baixar("ryodoraku-backup-"+a.slice(0,10)+".json",JSON.stringify({app:"ryodoraku",versao:1,data:a,...db}));localStorage.setItem(CH+":bkp",a);telaBackup()}},"Salvar backup"),
+      h("p",{class:"sec",style:"margin-top:10px"},"O arquivo contém dados de saúde e não é criptografado. Guarde-o em local protegido.")),
+    h("section",{},h("h2",{},"Restaurar"),h("p",{},"Escolha um arquivo de backup. Os dados atuais são mantidos e os do arquivo são somados a eles."),arq));
+}
+function telaSobre(){
+  tela(h("h1",{},"Sobre o app"),
+    h("section",{class:"aviso"},h("h2",{},"Antes de usar com pacientes"),h("p",{},"Compare os valores com os do RDK no Windows, nos mesmos pontos, na mesma pessoa e voltagem. A leitura real só foi testada em 6 volts."),h("p",{},"Não meça em quem tem marca-passo ou outro implante eletrônico. Em gestantes, siga a orientação do seu professor ou supervisor.")),
+    h("section",{},h("h2",{},"Como medir"),h("p",{},"Deixe a pessoa em repouso por cerca de 10 minutos e retire relógio, anéis e outros metais. Não esfregue os pontos antes."),h("p",{},"Aplique o eletrodo úmido perpendicular à pele, com a mesma pressão e o mesmo tempo em todos os pontos. Evite medir logo após exercício ou refeição.")),
+    h("section",{},h("h2",{},"Como o resultado é calculado"),h("p",{},"Média: soma dos valores medidos dividida pela quantidade, sem casas decimais, como no RDK."),h("p",{},"Faixa: 70 unidades acima e abaixo da média numa escala de 0 a 1000 própria de cada canal. Corresponde à faixa de 1,4 cm do método de Nakatani num gráfico de 10 cm de altura."),h("p",{},"D≠E: diferença maior que 40 entre os lados, limite usado pelo RDK.")),
+    h("section",{},h("h2",{},"Pontos a conferir"),h("p",{},"A ordem dos canais vem do RDK e do método original. Os códigos dos pontos (P9, PC7, C7 etc.) e suas localizações são a correspondência usual com a acupuntura, e não constam assim nas fontes consultadas. Confira com o seu livro, em especial Rim (R4 neste app; outra opção é R3), Bexiga (B65; outra opção é B64), Intestino Delgado (ID5; outra opção é ID4) e Intestino Grosso (IG5; outra opção é IG4).")),
+    h("section",{},h("h2",{},"Fontes"),h("p",{},"Escala, média, faixa e limite D≠E: programa RDK NKL 1.0."),h("p",{},"Método e cuidados: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku")," e ",h("a",{href:"https://pmc.ncbi.nlm.nih.gov/articles/PMC6831389"},"Bae e colaboradores, Medicine, 2019"),"."),h("p",{class:"sec"},"App independente, sem vínculo com a NKL. Versão 1.0.")));
+}
+/* ---------- rotas ---------- */
+const ir=r=>{if(location.hash===r)rota();else location.hash=r};
+function rota(){
+  giro++;saiu=null;document.title="Ryodoraku";if(window.speechSynthesis)speechSynthesis.cancel();
+  const[,a,b]=(location.hash||"#/").split("/");
+  document.querySelectorAll("nav a").forEach(x=>x.classList.toggle("at",x.getAttribute("href")===(["backup","sobre"].includes(a)?"#/"+a:"#/")));
+  ({novo:()=>telaCadastro(),editar:()=>telaCadastro(b),p:()=>telaPaciente(b),medir:()=>telaMedir(b),exame:()=>telaExame(b),backup:telaBackup,sobre:telaSobre}[a]||telaPacientes)();
+  scrollTo(0,0);
+}
+addEventListener("hashchange",rota);
+addEventListener("storage",e=>{if(e.key===CH){db=ler();rota()}});
+if(!navigator.usb)chip("Navegador sem acesso à USB");
+rota();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
