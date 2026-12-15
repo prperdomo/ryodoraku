@@ -91,16 +91,18 @@ const CANAIS=[
 ["m1","H1","P","Pulmão","P9","prega palmar do punho, lado do polegar, ao lado da artéria radial",E1],
 ["m2","H2","PC","Pericárdio","PC7","meio da prega palmar do punho, entre os dois tendões",E2],
 ["m3","H3","C","Coração","C7","prega palmar do punho, lado do dedo mínimo, junto ao tendão",E3],
-["m4","H4","ID","Intestino Delgado","ID5","borda do punho do lado do dedo mínimo, na depressão após a ponta da ulna",E2],
+["m4","H4","ID","Intestino Delgado","ID4","borda da mão do lado do dedo mínimo, na depressão entre a base do 5º metacarpo e o osso do punho",E2],
 ["m5","H5","TA","Triplo Aquecedor","TA4","dorso do punho, na linha do dedo anular, na depressão ao lado do tendão",E5],
-["m6","H6","IG","Intestino Grosso","IG5","dorso do punho, lado do polegar, na tabaqueira anatômica",E5],
+["m6","H6","IG","Intestino Grosso","IG4","dorso da mão, entre o 1º e o 2º metacarpos, na altura do meio do 2º metacarpo",E5],
 ["p1","F1","BP","Baço-Pâncreas","BP3","borda interna do pé, logo atrás da articulação do hálux",EB],
 ["p2","F2","F","Fígado","F3","dorso do pé, entre o 1º e o 2º metatarsos",F2],
-["p3","F3","R","Rim","R4","face interna do calcanhar, atrás e abaixo do maléolo medial",EB],
-["p4","F4","B","Bexiga","B65","borda externa do pé, logo atrás da articulação do dedo mínimo",F4],
+["p3","F3","R","Rim","R3","depressão entre o maléolo medial e o tendão de Aquiles",EB],
+["p4","F4","B","Bexiga","B64","borda externa do pé, abaixo da saliência da base do 5º metatarso",F4],
 ["p5","F5","VB","Vesícula Biliar","VB40","à frente e abaixo do maléolo lateral, na linha do 4º dedo",F2],
 ["p6","F6","E","Estômago","E42","ponto mais alto do dorso do pé, onde pulsa a artéria",F6]
 ].map(([id,cod,sig,nome,pt,local,esc])=>({id,cod,sig,nome,pt,local,esc}));
+// Sessões da versão 1.0 (sem "pts") foram medidas em outros pontos nestes quatro canais.
+const ANTIGOS={m4:"ID5",m6:"IG5",p3:"R4",p4:"B65"},ptDe=(c,ex)=>!ex.pts&&ANTIGOS[c.id]||c.pt;
 const porId=Object.fromEntries(CANAIS.map(c=>[c.id,c]));
 const ORDEM=[];for(const g of"mp")for(const l of"de")for(let i=1;i<=6;i++)ORDEM.push(g+i+l);
 const ladoTx={d:"direito",e:"esquerdo"};
@@ -122,7 +124,8 @@ const CH="ryodoraku:v1";
 let db=ler();
 function ler(){try{const d=JSON.parse(localStorage.getItem(CH));if(d&&Array.isArray(d.pacientes)&&Array.isArray(d.exames))return d}catch(e){}return{pacientes:[],exames:[]}}
 function gravar(){try{localStorage.setItem(CH,JSON.stringify(db));return true}catch(e){avisar("Não foi possível salvar: "+e.message+". Faça um backup agora.");return false}}
-const cfg=Object.assign({volt:12,tempo:1,ganho:1,som:true,voz:false},JSON.parse(localStorage.getItem(CH+":cfg")||"{}"));
+const cfg=Object.assign({volt:12,tempo:1.5,ganho:1,som:true,voz:false},JSON.parse(localStorage.getItem(CH+":cfg")||"{}"));
+if(cfg.ver!==2)Object.assign(cfg,{ver:2,volt:12,tempo:1.5});
 const gravaCfg=()=>localStorage.setItem(CH+":cfg",JSON.stringify(cfg));
 const novoId=()=>crypto.randomUUID();
 const pac=id=>db.pacientes.find(p=>p.id===id),exa=id=>db.exames.find(e=>e.id===id);
@@ -200,7 +203,7 @@ function telaPaciente(id){
     h("section",{class:"sec"},[p.nasc&&dia(p.nasc)+" ("+idade(p.nasc)+")",{F:"Feminino",M:"Masculino",O:"Outro"}[p.sexo],p.contato].filter(Boolean).join(" | ")||"Sem dados complementares",p.obs?h("p",{style:"margin-top:8px;white-space:pre-wrap"},p.obs):null),
     h("section",{},h("h2",{},"Sessões"),h("div",{class:"lista"},l.length?l.map(e=>{const r=calc(e);return h("a",{class:"item",href:(r.n<24?"#/medir/":"#/exame/")+e.id},h("b",{},dt(e.data)),h("span",{class:"sec"},r.n<24?"Incompleta: "+r.n+" de 24 pontos":"Média "+r.media+" | "+e.volt+" V"))}):h("p",{class:"sec"},"Nenhuma sessão ainda."))));
 }
-function novaSessao(pid){const a=new Date().toISOString(),e={id:novoId(),pid,data:a,mod:a,volt:cfg.volt,tempo:cfg.tempo,ganho:cfg.ganho,v:{},man:{}};db.exames.push(e);if(gravar())ir("#/medir/"+e.id)}
+function novaSessao(pid){const a=new Date().toISOString(),e={id:novoId(),pid,data:a,mod:a,volt:cfg.volt,tempo:cfg.tempo,ganho:cfg.ganho,pts:2,v:{},man:{}};db.exames.push(e);if(gravar())ir("#/medir/"+e.id)}
 /* ---------- medição ---------- */
 let giro=0;
 function telaMedir(id){
@@ -216,11 +219,11 @@ function telaMedir(id){
   const cx=(k,t)=>h("label",{class:"cx"},h("input",{type:"checkbox",checked:cfg[k],onchange:ev=>{cfg[k]=ev.target.checked;gravaCfg()}}),t);
   function pinta(){
     const c=porId[at.slice(0,2)],n=calc(ex).n;
-    tPonto.textContent=c.sig+" "+ladoTx[at[2]]+" ("+c.pt+")";
-    tLocal.textContent=(at[0]==="m"?"Mão ":"Pé ")+(at[0]==="m"?(at[2]==="d"?"direita":"esquerda"):ladoTx[at[2]])+": "+c.local+".";
+    tPonto.textContent=c.sig+" "+ladoTx[at[2]]+" ("+ptDe(c,ex)+")";
+    tLocal.textContent=ptDe(c,ex)!==c.pt?"Sessão da versão anterior: siga no ponto "+ptDe(c,ex)+" ou inicie uma nova sessão.":(at[0]==="m"?"Mão ":"Pé ")+(at[0]==="m"?(at[2]==="d"?"direita":"esquerda"):ladoTx[at[2]])+": "+c.local+".";
     cont.textContent=n+" de 24 pontos";bIni.textContent=ativo?"Pausar leitura":"Iniciar leitura";bIni.disabled=!dev||p.implante==="sim";
     sV.disabled=sT.disabled=iG.disabled=ativo||n>0;bRes.hidden=!n;bRes.className="bt"+(n===24?" pri":"");
-    cels.replaceChildren(h("b",{},"Canal"),h("b",{},"Direito"),h("b",{},"Esquerdo"),...CANAIS.flatMap(c=>[h("span",{},h("b",{},c.sig)," "+c.pt),...["d","e"].map(l=>{const k=c.id+l;return h("button",{class:k===at?"at":"","aria-label":nomePt(k)+(ex.v[k]?": "+ex.v[k]:": sem valor"),onclick:()=>{at=k;fase="soltar";ini=0;pinta()}},ex.v[k]>0?ex.v[k]+(ex.man[k]?"*":""):"--")})]));
+    cels.replaceChildren(h("b",{},"Canal"),h("b",{},"Direito"),h("b",{},"Esquerdo"),...CANAIS.flatMap(c=>[h("span",{},h("b",{},c.sig)," "+ptDe(c,ex)),...["d","e"].map(l=>{const k=c.id+l;return h("button",{class:k===at?"at":"","aria-label":nomePt(k)+(ex.v[k]?": "+ex.v[k]:": sem valor"),onclick:()=>{at=k;fase="soltar";ini=0;pinta()}},ex.v[k]>0?ex.v[k]+(ex.man[k]?"*":""):"--")})]));
     if(!ativo){tFase.textContent=p.implante==="sim"?"Leitura bloqueada por implante eletrônico":dev?"Pronto para iniciar":"Conecte o aparelho ou digite os valores";tValor.textContent="--";barra.style.width=0}
   }
   function registra(v,manual){
@@ -285,7 +288,7 @@ function grafico(ex,r,ant){
         if(r.fora[k])g.append(s("text",{x:bx+9,y:Math.max(11,my),"text-anchor":"middle","font-size":13,fill:"#1f2433"},r.fora[k]>0?"▲":"▼"))}
       if(ant&&ant.v[k]>0){const a=y(pos(c.esc,ant.v[k]));g.append(s("line",{x1:bx-1,x2:bx+19,y1:a,y2:a,stroke:"#fff","stroke-width":6}),s("line",{x1:bx-1,x2:bx+19,y1:a,y2:a,stroke:"#1f2433","stroke-width":2.5}))}
     });
-    g.append(s("text",{x:m,y:TOPO+H+20,"text-anchor":"middle","font-size":16,"font-weight":700,fill:"#1f2433"},c.sig),s("text",{x:m,y:TOPO+H+37,"text-anchor":"middle","font-size":12,fill:"#555b70"},c.cod+" "+c.pt));
+    g.append(s("text",{x:m,y:TOPO+H+20,"text-anchor":"middle","font-size":16,"font-weight":700,fill:"#1f2433"},c.sig),s("text",{x:m,y:TOPO+H+37,"text-anchor":"middle","font-size":12,fill:"#555b70"},c.cod+" "+ptDe(c,ex)));
     if(r.dif[c.id])g.append(s("text",{x:m,y:TOPO+H+54,"text-anchor":"middle","font-size":12,"font-weight":700,fill:"#1f2433"},"D≠E"));
   });
   g.append(s("line",{x1:X0,x2:X0+12*LC,y1:TOPO+H,y2:TOPO+H,stroke:"#8c92a8"}),s("line",{x1:X0,x2:X0+12*LC,y1:y(r.pm),y2:y(r.pm),stroke:"#14663a","stroke-width":2}));
@@ -307,14 +310,14 @@ function telaExame(id,antId){
   const cel=k=>{const f=r.fora[k];return h("td",{class:f?"fora":""},ex.v[k]>0?ex.v[k]+(ex.man[k]?"*":"")+(f>0?" ▲":f<0?" ▼":""):"--")};
   const dl=k=>{const a=ant.v[k],b=ex.v[k];return h("td",{},a>0&&b>0?a+" ("+(b-a>0?"+":"")+(b-a)+")":a>0?String(a):"--")};
   const tab=h("table",{},h("thead",{},h("tr",{},["Canal","Ponto","Direito","Esquerdo","Diferença","Faixa do canal",...(ant?["Antes D (variação)","Antes E (variação)"]:[])].map(t=>h("th",{scope:"col"},t)))),
-    h("tbody",{},CANAIS.map(c=>{const d=ex.v[c.id+"d"],e=ex.v[c.id+"e"],x=r.dif[c.id];return h("tr",{},h("td",{},h("b",{},c.sig)," "+c.nome),h("td",{},c.pt),cel(c.id+"d"),cel(c.id+"e"),h("td",{class:x?"fora":""},d>0&&e>0?Math.abs(d-e)+(x?" D≠E":""):"--"),h("td",{},Math.round(inv(c.esc,r.pm-FAIXA))+" a "+Math.round(inv(c.esc,r.pm+FAIXA))),ant?dl(c.id+"d"):null,ant?dl(c.id+"e"):null)})));
+    h("tbody",{},CANAIS.map(c=>{const d=ex.v[c.id+"d"],e=ex.v[c.id+"e"],x=r.dif[c.id];return h("tr",{},h("td",{},h("b",{},c.sig)," "+c.nome),h("td",{},ptDe(c,ex)),cel(c.id+"d"),cel(c.id+"e"),h("td",{class:x?"fora":""},d>0&&e>0?Math.abs(d-e)+(x?" D≠E":""):"--"),h("td",{},Math.round(inv(c.esc,r.pm-FAIXA))+" a "+Math.round(inv(c.esc,r.pm+FAIXA))),ant?dl(c.id+"d"):null,ant?dl(c.id+"e"):null)})));
   const qt=n=>Object.values(r.fora).filter(x=>x===n).length;
   tela(h("div",{class:"linha entre np"},h("div",{},h("h1",{},p.nome),h("span",{class:"sec"},dt(ex.data)+" | "+ex.volt+" V | "+num(ex.tempo)+" s")),h("div",{class:"linha"},h("button",{class:"pri",onclick:()=>print()},"Gerar PDF"),h("a",{class:"bt",href:"#/medir/"+id},r.n<24?"Continuar medição":"Corrigir pontos"),h("a",{class:"bt",href:"#/p/"+p.id},"Voltar"))),
     h("section",{class:"impr"},h("h1",{},"Ryodoraku"),imp),
     r.n<24?h("section",{class:"aviso"},"Sessão incompleta: "+r.n+" de 24 pontos. A média e a faixa usam só os pontos medidos e podem mudar."):null,
     h("section",{},h("div",{class:"nums"},h("div",{},h("b",{},r.media),"média"),h("div",{},h("b",{},qt(1)),"acima da faixa ▲"),h("div",{},h("b",{},qt(-1)),"abaixo da faixa ▼"),h("div",{},h("b",{},Object.values(r.dif).filter(Boolean).length),"canais com D≠E"),ant?h("div",{},h("b",{},ra.media),"média em "+dt(ant.data)):null),
       outros.length?h("div",{class:"np",style:"margin-top:14px;max-width:340px"},campo("Comparar com",sel([["","Nenhuma sessão"],...outros.map(e=>[e.id,dt(e.data)+", "+e.volt+" V"])],antId||"",{onchange:ev=>telaExame(id,ev.target.value)}))):null,
-      ant&&(ant.volt!==ex.volt||ant.ganho!==ex.ganho||ant.tempo!==ex.tempo)?h("p",{style:"margin-top:10px"},h("b",{},"Atenção: "),"as duas sessões têm voltagem, tempo ou ganho diferentes; os valores não são diretamente comparáveis."):null),
+      ant&&(ant.volt!==ex.volt||ant.ganho!==ex.ganho||ant.tempo!==ex.tempo||ant.pts!==ex.pts)?h("p",{style:"margin-top:10px"},h("b",{},"Atenção: "),"as duas sessões têm voltagem, tempo, ganho ou pontos de medição diferentes; os valores não são diretamente comparáveis."):null),
     h("section",{},h("div",{class:"leg"},h("span",{},h("i",{style:"background:var(--dir)"}),"Direito"),h("span",{},h("i",{style:"background:var(--esq)"}),"Esquerdo"),h("span",{},h("i",{style:"background:#dff0e4;border-top:2px solid #14663a"}),"Média e faixa"),ant?h("span",{},h("i",{style:"background:#1f2433;height:3px;vertical-align:4px"}),"Sessão de "+dt(ant.data)):null,h("span",{},"▲ acima  ▼ abaixo")),h("div",{class:"rola"},grafico(ex,r,ant))),
     h("section",{},h("div",{class:"rola"},tab),h("p",{class:"sec",style:"margin-top:10px;font-size:13.5px"},"D≠E: diferença entre os lados maior que 40. * valor digitado. Critério de média e faixa do RDK NKL. Apoio à avaliação; não é diagnóstico médico.")),
     h("section",{class:"np"},h("h2",{},"Dados da sessão"),h("div",{class:"grade"},camp("pa","Pressão arterial",{placeholder:"120/80"}),camp("tp","Temperatura do paciente (°C)",{inputmode:"decimal"}),camp("ta","Temperatura ambiente (°C)",{inputmode:"decimal"}),campo("Observações",obs,"todo"))),
@@ -345,8 +348,8 @@ function telaSobre(){
     h("section",{class:"aviso"},h("h2",{},"Antes de usar com pacientes"),h("p",{},"Compare os valores com os do RDK no Windows, nos mesmos pontos, na mesma pessoa e voltagem. A leitura real só foi testada em 6 volts."),h("p",{},"Não meça em quem tem marca-passo ou outro implante eletrônico. Em gestantes, siga a orientação do seu professor ou supervisor.")),
     h("section",{},h("h2",{},"Como medir"),h("p",{},"Deixe a pessoa em repouso por cerca de 10 minutos e retire relógio, anéis e outros metais. Não esfregue os pontos antes."),h("p",{},"Aplique o eletrodo úmido perpendicular à pele, com a mesma pressão e o mesmo tempo em todos os pontos. Evite medir logo após exercício ou refeição.")),
     h("section",{},h("h2",{},"Como o resultado é calculado"),h("p",{},"Média: soma dos valores medidos dividida pela quantidade, sem casas decimais, como no RDK."),h("p",{},"Faixa: 70 unidades acima e abaixo da média numa escala de 0 a 1000 própria de cada canal. Corresponde à faixa de 1,4 cm do método de Nakatani num gráfico de 10 cm de altura."),h("p",{},"D≠E: diferença maior que 40 entre os lados, limite usado pelo RDK.")),
-    h("section",{},h("h2",{},"Pontos a conferir"),h("p",{},"A ordem dos canais vem do RDK e do método original. Os códigos dos pontos (P9, PC7, C7 etc.) e suas localizações são a correspondência usual com a acupuntura, e não constam assim nas fontes consultadas. Confira com o seu livro, em especial Rim (R4 neste app; outra opção é R3), Bexiga (B65; outra opção é B64), Intestino Delgado (ID5; outra opção é ID4) e Intestino Grosso (IG5; outra opção é IG4).")),
-    h("section",{},h("h2",{},"Fontes"),h("p",{},"Escala, média, faixa e limite D≠E: programa RDK NKL 1.0."),h("p",{},"Método e cuidados: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku")," e ",h("a",{href:"https://pmc.ncbi.nlm.nih.gov/articles/PMC6831389"},"Bae e colaboradores, Medicine, 2019"),"."),h("p",{class:"sec"},"App independente, sem vínculo com a NKL. Versão 1.0.")));
+    h("section",{},h("h2",{},"Pontos a conferir"),h("p",{},"A ordem dos canais vem do RDK e do método original. Em ID, TA, IG, BP, F, R, B, VB e E, os pontos são os da linha Op da tabela usada (ID4, TA4, IG4, BP3, F3, R3, B64, VB40 e E42). Os outros (P9, PC7 e C7) são a correspondência usual com a acupuntura. As localizações são resumidas; confira com o seu livro.")),
+    h("section",{},h("h2",{},"Fontes"),h("p",{},"Escala, média, faixa e limite D≠E: programa RDK NKL 1.0."),h("p",{},"Método e cuidados: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku")," e ",h("a",{href:"https://pmc.ncbi.nlm.nih.gov/articles/PMC6831389"},"Bae e colaboradores, Medicine, 2019"),"."),h("p",{class:"sec"},"App independente, sem vínculo com a NKL. Versão 1.1.")));
 }
 /* ---------- rotas ---------- */
 const ir=r=>{if(location.hash===r)rota();else location.hash=r};
