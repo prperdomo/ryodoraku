@@ -394,12 +394,12 @@ function telaSobre(){
       h("p",{},"Média: soma dos valores dividida pela quantidade, sem casas decimais. Referência do livro: 30 a 60."),
       h("p",{},"Faixa fisiológica: 7 mm acima e 7 mm abaixo da média no gráfico. No app, são 70 unidades numa escala de 0 a 1000 própria de cada canal, como no RDK."),
       h("p",{},"D≠E: diferença maior que 40 entre os lados. É o limite do RDK; o livro não define um número."),
-      h("p",{},"Ganho: 200 (corrente máxima do aparelho) dividido pelo valor lido com os bastões encostados. Esta fórmula é uma dedução; confira se o ganho fica próximo do mostrado pelo RDK.")),
+      h("p",{},"Ganho: 200 (corrente máxima do aparelho) dividido pelo valor lido com os bastões encostados. É a mesma fórmula do RDK, com mínimo de 1.")),
     h("section",{},h("h2",{},"Fontes"),
       h("p",{},"Pontos de medição, ordem, normalização, referências e pontos reguladores: Eliane Lobo, Diagnóstico Bioenergético Ryodoraku, 1ª edição, 2021."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.3.1.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.3.2.")));
 }
 /* ---------- rotas ---------- */
 const ir=r=>{if(location.hash===r)rota();else location.hash=r};
