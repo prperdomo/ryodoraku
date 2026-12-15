@@ -115,7 +115,12 @@ const nomePt=k=>porId[k.slice(0,2)].sig+" "+(k[0]==="m"?(k[2]==="d"?"mão direit
 const FAIXA=70,DIF=40;
 function pos(esc,v){const i=v/5,a=Math.floor(i);if(v<=0)return 0;return a>=esc.length-1?1000:esc[a]+(esc[a+1]-esc[a])*(i-a)}
 function inv(esc,p){if(p<=0)return 0;for(let i=1;i<esc.length;i++)if(esc[i]>=p)return 5*(i-1+(p-esc[i-1])/(esc[i]-esc[i-1]));return 5*(esc.length-1)}
+// Ajuste RDK: fator aplicado só na exibição e nos cálculos. O valor lido fica guardado sem ajuste; o digitado não é ajustado.
+const fator=()=>cfg.ajOn?cfg.aj:1;
+const aju=x=>x>0?Math.max(1,Math.trunc(x*fator()+1e-9)):x;
+const vis=ex=>Object.fromEntries(Object.entries(ex.v).map(([k,x])=>[k,ex.man&&ex.man[k]?x:aju(x)]));
 function calc(ex){
+  ex={v:vis(ex)};
   const vs=ORDEM.map(k=>ex.v[k]).filter(v=>v>0);
   if(!vs.length)return{n:0,fora:{},dif:{}};
   const media=Math.trunc(vs.reduce((a,b)=>a+b,0)/vs.length),pm=pos(EB,media),fora={},dif={};
@@ -128,7 +133,7 @@ const CH="ryodoraku:v1";
 let db=ler();
 function ler(){try{const d=JSON.parse(localStorage.getItem(CH));if(d&&Array.isArray(d.pacientes)&&Array.isArray(d.exames))return d}catch(e){}return{pacientes:[],exames:[]}}
 function gravar(){try{localStorage.setItem(CH,JSON.stringify(db));return true}catch(e){avisar("Não foi possível salvar: "+e.message+". Faça um backup agora.");return false}}
-const cfg=Object.assign({volt:12,tempo:1.5,ganho:1,som:true,voz:false},JSON.parse(localStorage.getItem(CH+":cfg")||"{}"));
+const cfg=Object.assign({volt:12,tempo:1.5,ganho:1,som:true,voz:false,ajOn:true,aj:.78},JSON.parse(localStorage.getItem(CH+":cfg")||"{}"));
 if(cfg.ver!==2)Object.assign(cfg,{ver:2,volt:12,tempo:1.5});
 const gravaCfg=()=>localStorage.setItem(CH+":cfg",JSON.stringify(cfg));
 const novoId=()=>crypto.randomUUID();
@@ -224,13 +229,13 @@ function telaMedir(id){
   const iG=h("input",{type:"number",min:1,max:1.5,step:.001,value:ex.ganho,onchange:ev=>{const g=+ev.target.value;ex.norm=g>=1&&g<=1.5;ex.ganho=ex.norm?g:1;ev.target.value=ex.ganho;salvar();pinta();if(!ex.norm)tFase.textContent="O ganho deve ficar entre 1 e 1,5"}});
   const cx=(k,t)=>h("label",{class:"cx"},h("input",{type:"checkbox",checked:cfg[k],onchange:ev=>{cfg[k]=ev.target.checked;gravaCfg()}}),t);
   function pinta(){
-    const c=porId[at.slice(0,2)],n=calc(ex).n;
+    const c=porId[at.slice(0,2)],n=calc(ex).n,V=vis(ex);
     tPonto.textContent=c.sig+" "+ladoTx[at[2]]+" ("+ptDe(c,ex)+")";
     tApoio.replaceChildren(h("b",{},"Bastão de apoio: "),"mão "+(at[2]==="e"?"direita":"esquerda")+(at[0]==="m"?". Palma do lado medido para "+(+at[1]<4?"cima.":"baixo."):"."));
     tLocal.textContent=ptDe(c,ex)!==c.pt?"Sessão da versão 1.1: siga no ponto "+ptDe(c,ex)+" ou inicie uma nova sessão.":(at[0]==="m"?"Mão ":"Pé ")+(at[0]==="m"?(at[2]==="d"?"direita":"esquerda"):ladoTx[at[2]])+": "+c.local+".";
     cont.textContent=n+" de 24 pontos";bIni.textContent=ativo?"Pausar leitura":"Iniciar leitura";const liv=dev&&p.implante!=="sim",pronto=ex.norm||n>0;bIni.hidden=!ativo&&!pronto;bIni.disabled=!liv;bNorm.hidden=ativo||n>0;bNorm.disabled=!liv;bNorm.className=pronto?"":"pri";bNorm.textContent=ex.norm?"Normalizar de novo":"Normalizar";
     sV.disabled=sT.disabled=iG.disabled=ativo||n>0;bRes.hidden=!n;bRes.className="bt"+(n===24?" pri":"");
-    cels.replaceChildren(h("b",{},"Canal"),h("b",{},"Direito"),h("b",{},"Esquerdo"),...CANAIS.flatMap(c=>[h("span",{},h("b",{},c.sig)," "+ptDe(c,ex)),...["d","e"].map(l=>{const k=c.id+l;return h("button",{class:k===at?"at":"","aria-label":nomePt(k)+(ex.v[k]?": "+ex.v[k]:": sem valor"),onclick:()=>{at=k;fase="soltar";ini=0;pinta()}},ex.v[k]>0?ex.v[k]+(ex.man[k]?"*":""):"--")})]));
+    cels.replaceChildren(h("b",{},"Canal"),h("b",{},"Direito"),h("b",{},"Esquerdo"),...CANAIS.flatMap(c=>[h("span",{},h("b",{},c.sig)," "+ptDe(c,ex)),...["d","e"].map(l=>{const k=c.id+l;return h("button",{class:k===at?"at":"","aria-label":nomePt(k)+(ex.v[k]?": "+V[k]:": sem valor"),onclick:()=>{at=k;fase="soltar";ini=0;pinta()}},ex.v[k]>0?V[k]+(ex.man[k]?"*":""):"--")})]));
     if(!ativo){tFase.textContent=p.implante==="sim"?"Leitura bloqueada por implante eletrônico":dev?(ex.norm||calc(ex).n?"Pronto para iniciar":"Encoste o bastão de leitura no de apoio e clique em Normalizar"):"Conecte o aparelho ou digite os valores";tValor.textContent="--";barra.style.width=0}
   }
   function registra(v,manual){
@@ -278,7 +283,7 @@ function telaMedir(id){
       try{
         const x=await pedir(ex.volt);falhas=0;if(!ativo||meu!==giro)break;
         const v=Math.trunc(x*ex.ganho),agora=performance.now();
-        tValor.textContent=v;
+        tValor.textContent=aju(v);
         if(x<2){if(fase==="contato")barra.style.width=0;fase="tocar";ini=0}
         else if(fase==="tocar"){fase="contato";ini=agora}
         else if(fase==="contato"){
@@ -298,12 +303,13 @@ function telaMedir(id){
   pinta();
   tela(h("div",{class:"linha entre"},h("div",{},h("h1",{},p.nome),h("span",{class:"sec"},"Sessão de "+dt(ex.data)+"  "),cont),h("div",{class:"linha"},bRes,h("a",{class:"bt",href:"#/p/"+p.id},"Sair"))),
     h("div",{class:"medir"},h("section",{},tPonto,tLocal,tApoio,tValor,h("div",{class:"trilho"},barra),tFase,h("div",{class:"linha",style:"justify-content:center;margin:14px 0"},bNorm,bIni,h("button",{onclick:()=>{const i=ORDEM.indexOf(at);at=ORDEM[(i+23)%24];fase="soltar";pinta()}},"Anterior"),h("button",{onclick:()=>{const i=ORDEM.indexOf(at);at=ORDEM[(i+1)%24];fase="soltar";pinta()}},"Próximo")),f),
-    h("section",{},cels,h("p",{class:"sec",style:"margin-top:10px;font-size:14px"},"Toque num valor para medir de novo. * valor digitado."))),
+    h("section",{},cels,h("p",{class:"sec",style:"margin-top:10px;font-size:14px"},"Toque num valor para medir de novo. * valor digitado."+(cfg.ajOn?" Ajuste RDK ligado: leituras × "+num(cfg.aj)+".":"")))),
     h("section",{},h("h2",{},"Ajustes da sessão"),h("div",{class:"grade"},campo("Voltagem",sV),campo("Tempo por ponto",sT),campo("Ganho U.N. (1 a 1,5)",iG),h("div",{class:"linha"},cx("som","Aviso sonoro"),cx("voz","Falar o ponto"))),h("p",{class:"sec",style:"margin-top:10px;font-size:14px"},"Voltagem, tempo e ganho ficam travados depois do primeiro valor, para que os 24 pontos sejam comparáveis. O ganho é preenchido pela normalização; você também pode digitar o valor mostrado pelo RDK. Tempo indicado no livro: 1,5 a 3 s.")));
 }
 /* ---------- gráfico ---------- */
 const s=(t,a,...f)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)e.setAttribute(k,a[k]);e.append(...f);return e};
 function grafico(ex,r,ant){
+  ex={v:vis(ex)};ant=ant&&{v:vis(ant)};
   const X0=20,LC=80,H=470,TOPO=14,y=p=>TOPO+H-p/1000*H,W=X0+12*LC+20;
   const g=s("svg",{viewBox:`0 0 ${W} ${TOPO+H+66}`,role:"img","aria-label":"Gráfico dos 12 canais, com média e faixa. Os valores estão na tabela abaixo.","font-family":"system-ui,sans-serif"});
   g.append(s("rect",{x:X0,y:y(Math.min(1000,r.pm+FAIXA)),width:12*LC,height:y(Math.max(0,r.pm-FAIXA))-y(Math.min(1000,r.pm+FAIXA)),fill:"#dff0e4"}));
@@ -332,20 +338,20 @@ function grafico(ex,r,ant){
 function telaExame(id,antId){
   const ex=exa(id),p=ex&&pac(ex.pid);if(!p)return ir("#/");
   const r=calc(ex);if(!r.n)return ir("#/medir/"+id);
-  const outros=examesDe(p.id).filter(e=>e.id!==id&&calc(e).n),ant=outros.find(e=>e.id===antId),ra=ant&&calc(ant);
+  const outros=examesDe(p.id).filter(e=>e.id!==id&&calc(e).n),ant=outros.find(e=>e.id===antId),ra=ant&&calc(ant),V=vis(ex),VA=ant&&vis(ant);
   document.title="Ryodoraku - "+p.nome+" - "+new Date(ex.data).toLocaleDateString("pt-BR").replaceAll("/","-");
   const camp=(k,rot,a)=>campo(rot,h("input",{value:ex[k]||"",...a,onchange:ev=>{ex[k]=ev.target.value.trim();ex.mod=new Date().toISOString();gravar();imp.replaceChildren(...dados())}}));
-  const dados=()=>[[p.nome,p.nasc&&idade(p.nasc,ex.data),dt(ex.data)].filter(Boolean).join(" | "),h("br"),[ex.volt+" V",num(ex.tempo)+" s por ponto","ganho "+num(ex.ganho),ex.pa&&"PA "+ex.pa,ex.tp&&"paciente "+ex.tp+" °C",ex.ta&&"ambiente "+ex.ta+" °C",ex.peso&&ex.peso+" kg",ex.alt&&ex.alt+" m"].filter(Boolean).join(" | "),ex.obs?h("p",{style:"white-space:pre-wrap;margin-top:6px"},ex.obs):""];
+  const dados=()=>[[p.nome,p.nasc&&idade(p.nasc,ex.data),dt(ex.data)].filter(Boolean).join(" | "),h("br"),[ex.volt+" V",num(ex.tempo)+" s por ponto","ganho "+num(ex.ganho),cfg.ajOn&&"ajuste RDK × "+num(cfg.aj),ex.pa&&"PA "+ex.pa,ex.tp&&"paciente "+ex.tp+" °C",ex.ta&&"ambiente "+ex.ta+" °C",ex.peso&&ex.peso+" kg",ex.alt&&ex.alt+" m"].filter(Boolean).join(" | "),ex.obs?h("p",{style:"white-space:pre-wrap;margin-top:6px"},ex.obs):""];
   const imp=h("div",{},...dados());
   const obs=h("textarea",{rows:3,value:ex.obs||"",onchange:ev=>{ex.obs=ev.target.value.trim();ex.mod=new Date().toISOString();gravar();imp.replaceChildren(...dados())}});
-  const cel=k=>{const f=r.fora[k];return h("td",{class:f?"fora":""},ex.v[k]>0?ex.v[k]+(ex.man[k]?"*":"")+(f>0?" ▲":f<0?" ▼":""):"--")};
-  const dl=k=>{const a=ant.v[k],b=ex.v[k];return h("td",{},a>0&&b>0?a+" ("+(b-a>0?"+":"")+(b-a)+")":a>0?String(a):"--")};
+  const cel=k=>{const f=r.fora[k];return h("td",{class:f?"fora":""},V[k]>0?V[k]+(ex.man[k]?"*":"")+(f>0?" ▲":f<0?" ▼":""):"--")};
+  const dl=k=>{const a=VA[k],b=V[k];return h("td",{},a>0&&b>0?a+" ("+(b-a>0?"+":"")+(b-a)+")":a>0?String(a):"--")};
   const tab=h("table",{},h("thead",{},h("tr",{},["Canal","Ponto","Direito","Esquerdo","Diferença","Faixa do canal",...(ant?["Antes D (variação)","Antes E (variação)"]:[])].map(t=>h("th",{scope:"col"},t)))),
-    h("tbody",{},CANAIS.map(c=>{const d=ex.v[c.id+"d"],e=ex.v[c.id+"e"],x=r.dif[c.id];return h("tr",{},h("td",{},h("b",{},c.sig)," "+c.nome),h("td",{},ptDe(c,ex)),cel(c.id+"d"),cel(c.id+"e"),h("td",{class:x?"fora":""},d>0&&e>0?Math.abs(d-e)+(x?" D≠E":""):"--"),h("td",{},Math.round(inv(c.esc,r.pm-FAIXA))+" a "+Math.round(inv(c.esc,r.pm+FAIXA))),ant?dl(c.id+"d"):null,ant?dl(c.id+"e"):null)})));
+    h("tbody",{},CANAIS.map(c=>{const d=V[c.id+"d"],e=V[c.id+"e"],x=r.dif[c.id];return h("tr",{},h("td",{},h("b",{},c.sig)," "+c.nome),h("td",{},ptDe(c,ex)),cel(c.id+"d"),cel(c.id+"e"),h("td",{class:x?"fora":""},d>0&&e>0?Math.abs(d-e)+(x?" D≠E":""):"--"),h("td",{},Math.round(inv(c.esc,r.pm-FAIXA))+" a "+Math.round(inv(c.esc,r.pm+FAIXA))),ant?dl(c.id+"d"):null,ant?dl(c.id+"e"):null)})));
   const qt=(n,g)=>Object.entries(r.fora).filter(([k,x])=>x===n&&(!g||k[0]===g)).length;
   const refM=r.media<30?"abaixo da referência de 30 a 60":r.media>60?"acima da referência de 30 a 60":"dentro da referência de 30 a 60";
   const dica=r.media<20?"Média abaixo de 20: com a normalização correta, o livro indica repetir com voltagem maior (18 ou 21 V).":r.media>100?"Média acima de 100: o livro indica repetir em 6 V.":"";
-  const trat=ORDEM.filter(k=>r.fora[k]).map(k=>{const c=porId[k.slice(0,2)];return{k,c,f:r.fora[k],d:Math.abs(pos(c.esc,ex.v[k])-r.pm)}}).sort((a,b)=>a.f-b.f||(a.k[0]<b.k[0]?1:a.k[0]>b.k[0]?-1:0)||b.d-a.d);
+  const trat=ORDEM.filter(k=>r.fora[k]).map(k=>{const c=porId[k.slice(0,2)];return{k,c,f:r.fora[k],d:Math.abs(pos(c.esc,V[k])-r.pm)}}).sort((a,b)=>a.f-b.f||(a.k[0]<b.k[0]?1:a.k[0]>b.k[0]?-1:0)||b.d-a.d);
   const secTrat=h("section",{},h("h2",{},"Pontos reguladores"),trat.length?h("div",{class:"rola"},h("table",{class:"trat"},h("thead",{},h("tr",{},["Canal","Lado","Situação","Ponto regulador","Alternativa (ponto-fonte)"].map(x=>h("th",{scope:"col"},x)))),h("tbody",{},trat.map(({k,c,f})=>{const[to,se,fo]=REG[c.id],pt=f<0?to:se,yang=["m4","m5","m6","p4","p5","p6"].includes(c.id);return h("tr",{},h("td",{},h("b",{},c.sig)," "+c.nome),h("td",{},ladoTx[k[2]]),h("td",{},f<0?"▼ Deficiência":"▲ Excesso"),h("td",{},h("b",{},(f<0?"Tonificar ":"Dispersar ")+pt)),h("td",{},yang&&f<0?"não indicada":fo===pt?"é o próprio ponto":fo))})))):h("p",{},"Todos os pontos medidos estão dentro da faixa."),
     trat.length?h("p",{class:"sec",style:"margin-top:10px;font-size:13.5px"},"Ordem sugerida: primeiro as deficiências, depois os membros inferiores e os maiores desvios. Trate só o lado alterado; não é preciso tratar todos os canais na mesma sessão. Em gestantes, não use estes pontos sem avaliação: B67, por exemplo, é classicamente evitado. Fonte: Lobo, 2021 (o alerta para gestantes é do app)."):null);
   tela(h("div",{class:"linha entre np"},h("div",{},h("h1",{},p.nome),h("span",{class:"sec"},dt(ex.data)+" | "+ex.volt+" V | "+num(ex.tempo)+" s")),h("div",{class:"linha"},h("button",{class:"pri",onclick:()=>print()},"Gerar PDF"),h("a",{class:"bt",href:"#/medir/"+id},r.n<24?"Continuar medição":"Corrigir pontos"),h("a",{class:"bt",href:"#/p/"+p.id},"Voltar"))),
@@ -356,8 +362,11 @@ function telaExame(id,antId){
       outros.length?h("div",{class:"np",style:"margin-top:14px;max-width:340px"},campo("Comparar com",sel([["","Nenhuma sessão"],...outros.map(e=>[e.id,dt(e.data)+", "+e.volt+" V"])],antId||"",{onchange:ev=>telaExame(id,ev.target.value)}))):null,
       ant&&(ant.volt!==ex.volt||(!(ant.norm&&ex.norm)&&ant.ganho!==ex.ganho)||ant.tempo!==ex.tempo||(ant.pts===2)!==(ex.pts===2))?h("p",{style:"margin-top:10px"},h("b",{},"Atenção: "),"as duas sessões têm voltagem, tempo, calibração ou pontos de medição diferentes; os valores não são diretamente comparáveis."):null),
     h("section",{},h("div",{class:"leg"},h("span",{},h("i",{style:"background:var(--dir)"}),"Direito"),h("span",{},h("i",{style:"background:var(--esq)"}),"Esquerdo"),h("span",{},h("i",{style:"background:#dff0e4;border-top:2px solid #14663a"}),"Média e faixa"),ant?h("span",{},h("i",{style:"background:#1f2433;height:3px;vertical-align:4px"}),"Sessão de "+dt(ant.data)):null,h("span",{},"▲ acima  ▼ abaixo")),h("div",{class:"rola"},grafico(ex,r,ant))),
-    h("section",{},h("div",{class:"rola"},tab),h("p",{class:"sec",style:"margin-top:10px;font-size:13.5px"},"D≠E: diferença entre os lados maior que 40. * valor digitado. Critério de média e faixa do RDK NKL. Apoio à avaliação; não é diagnóstico médico.")),
+    h("section",{},h("div",{class:"rola"},tab),h("p",{class:"sec",style:"margin-top:10px;font-size:13.5px"},"D≠E: diferença entre os lados maior que 40. * valor digitado. Critério de média e faixa do RDK NKL. "+(cfg.ajOn?"Leituras com ajuste provisório de × "+num(cfg.aj)+" para aproximar do RDK. ":"")+"Apoio à avaliação; não é diagnóstico médico.")),
     secTrat,
+    h("section",{class:"np"},h("h2",{},"Ajuste RDK (provisório)"),h("div",{class:"linha"},h("label",{class:"cx"},h("input",{type:"checkbox",checked:cfg.ajOn,onchange:ev=>{cfg.ajOn=ev.target.checked;gravaCfg();telaExame(id,antId)}}),"Aplicar ajuste"),
+      campo("Fator",h("input",{type:"number",min:.5,max:1.5,step:.01,value:cfg.aj,style:"width:110px",onchange:ev=>{const x=+ev.target.value;if(x>=.5&&x<=1.5){cfg.aj=x;gravaCfg()}telaExame(id,antId)}}))),
+      h("p",{class:"sec",style:"margin-top:10px;font-size:14px"},"Multiplica as leituras do aparelho pelo fator, em todas as sessões. Não altera os valores guardados nem os digitados. O fator 0,78 vem de um único ponto comparado com o RDK (P9 esquerdo); ajuste-o quando houver mais pontos.")),
     h("section",{class:"np"},h("h2",{},"Dados da sessão"),h("div",{class:"grade"},camp("pa","Pressão arterial",{placeholder:"120/80"}),camp("tp","Temperatura do paciente (°C)",{inputmode:"decimal"}),camp("ta","Temperatura ambiente (°C)",{inputmode:"decimal"}),camp("peso","Peso (kg)",{inputmode:"decimal"}),camp("alt","Altura (m)",{inputmode:"decimal"}),campo("Observações",obs,"todo"))),
     h("div",{class:"np"},h("button",{class:"per",onclick:async()=>{if(await confirmar("Excluir a sessão de "+dt(ex.data)+"? Isso não pode ser desfeito.","Excluir","per")){db.exames=db.exames.filter(e=>e.id!==id);gravar();ir("#/p/"+p.id)}}},"Excluir sessão")));
 }
@@ -383,7 +392,7 @@ function telaBackup(){
 }
 function telaSobre(){
   tela(h("h1",{},"Sobre o app"),
-    h("section",{class:"aviso"},h("h2",{},"Antes de usar com pacientes"),h("p",{},"Compare os valores com os do RDK no Windows, nos mesmos pontos, na mesma pessoa e voltagem. A leitura real só foi testada em 6 volts."),h("p",{},"Não meça em quem tem marca-passo ou outro implante eletrônico. Em gestantes, siga a orientação do seu professor ou supervisor.")),
+    h("section",{class:"aviso"},h("h2",{},"Antes de usar com pacientes"),h("p",{},"Compare os valores com os do RDK no Windows, nos mesmos pontos, na mesma pessoa e voltagem. No primeiro teste, o app leu mais alto que o RDK na pele, e a causa ainda não foi confirmada."),h("p",{},"Não meça em quem tem marca-passo ou outro implante eletrônico. Em gestantes, siga a orientação do seu professor ou supervisor.")),
     h("section",{},h("h2",{},"Como medir"),
       h("p",{},"Preparo: 10 a 15 minutos de repouso, de preferência deitado, sem metais nem roupa apertada. Evite medir logo após refeição, evacuação, banho ou bebida alcoólica, e anote medicamentos em uso."),
       h("p",{},"Eletrodo: algodão bem úmido em soro fisiológico, perpendicular à pele, com pressão leve e igual em todos os pontos. Repetir muito o mesmo ponto altera a leitura."),
@@ -394,12 +403,13 @@ function telaSobre(){
       h("p",{},"Média: soma dos valores dividida pela quantidade, sem casas decimais. Referência do livro: 30 a 60."),
       h("p",{},"Faixa fisiológica: 7 mm acima e 7 mm abaixo da média no gráfico. No app, são 70 unidades numa escala de 0 a 1000 própria de cada canal, como no RDK."),
       h("p",{},"D≠E: diferença maior que 40 entre os lados. É o limite do RDK; o livro não define um número."),
-      h("p",{},"Ganho: 200 (corrente máxima do aparelho) dividido pelo valor lido com os bastões encostados. É a mesma fórmula do RDK, com mínimo de 1.")),
+      h("p",{},"Ganho: 200 (corrente máxima do aparelho) dividido pelo valor lido com os bastões encostados. É a mesma fórmula do RDK, com mínimo de 1."),
+      h("p",{},"Ajuste RDK: fator provisório que multiplica as leituras para aproximá-las do RDK. Não faz parte do livro nem do RDK. Pode ser mudado ou desligado no fim da tela de resultado.")),
     h("section",{},h("h2",{},"Fontes"),
       h("p",{},"Pontos de medição, ordem, normalização, referências e pontos reguladores: Eliane Lobo, Diagnóstico Bioenergético Ryodoraku, 1ª edição, 2021."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.3.2.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.4.")));
 }
 /* ---------- rotas ---------- */
 const ir=r=>{if(location.hash===r)rota();else location.hash=r};
