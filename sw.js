@@ -1,6 +1,6 @@
 // Rede primeiro; sem internet, usa a cópia guardada. Só mexe nos caches deste app,
 // porque o domínio é compartilhado com outros apps.
-const C="ryodoraku-1",ARQ=["./","index.html","manifest.webmanifest","icone-192.png","icone-512.png"];
+const C="ryodoraku-2",ARQ=["./","index.html","manifest.webmanifest","icone-192.png","icone-512.png","logo-perdomo.png","logo-mevcor.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(ARQ)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("ryodoraku-")&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{

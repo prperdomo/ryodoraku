@@ -66,9 +66,10 @@ td.fora{font-weight:700}
 #dica{position:fixed;pointer-events:none;background:#1f2433;color:#fff;border-radius:8px;padding:8px 11px;font-size:14px;z-index:9;white-space:pre-line}
 dialog{border:0;border-radius:14px;padding:22px;max-width:460px;box-shadow:0 20px 60px #0005}dialog::backdrop{background:#1f243380}
 .impr{display:none}
+.cab{display:grid;grid-template-columns:38mm 1fr 38mm;gap:6mm;align-items:center;text-align:center;color:#1f0d5c;border-bottom:1.5px solid #98cde5;padding-bottom:3mm;margin-bottom:3mm}.cab img{width:100%;max-height:27mm;object-fit:contain}.cab b{display:block;font-size:14px;margin-top:4px}
 @media(max-width:760px){.medir{grid-template-columns:minmax(0,1fr)}main{padding:12px}header{padding:10px 12px}.valor{font-size:72px}}
 @media print{@page{size:A4;margin:12mm}body{background:#fff;font-size:12px}header,.np,#dica{display:none!important}.impr{display:block}main{display:block;padding:0;max-width:none}
-section{border:0;padding:0;margin:0 0 12px;border-radius:0;break-inside:avoid}.rola{overflow:visible}.rola svg{min-width:0}table{font-size:11px}th,td{padding:2.5px 6px;font-size:11px}.nums b{font-size:17px}h1{font-size:19px}p.sec{font-size:10px!important}table{font-size:10px}th,td{padding:1.5px 6px;font-size:10px}section{margin:0 0 8px}.rola svg{max-height:108mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+section{border:0;padding:0;margin:0 0 12px;border-radius:0;break-inside:avoid}.rola{overflow:visible}.rola svg{min-width:0}table{font-size:11px}th,td{padding:2.5px 6px;font-size:11px}.nums b{font-size:17px}h1{font-size:19px}p.sec{font-size:10px!important}table{font-size:10px}th,td{padding:1.5px 6px;font-size:10px}section{margin:0 0 8px}.rola svg{max-height:88mm}.nums{gap:4px 22px}.nums div,.leg{font-size:10.5px}.leg i{width:10px;height:10px}.nums+p{margin-top:6px!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -348,7 +349,7 @@ function telaExame(id,antId){
   const secTrat=h("section",{},h("h2",{},"Pontos reguladores"),trat.length?h("div",{class:"rola"},h("table",{class:"trat"},h("thead",{},h("tr",{},["Canal","Lado","Situação","Ponto regulador","Alternativa (ponto-fonte)"].map(x=>h("th",{scope:"col"},x)))),h("tbody",{},trat.map(({k,c,f})=>{const[to,se,fo]=REG[c.id],pt=f<0?to:se,yang=["m4","m5","m6","p4","p5","p6"].includes(c.id);return h("tr",{},h("td",{},h("b",{},c.sig)," "+c.nome),h("td",{},ladoTx[k[2]]),h("td",{},f<0?"▼ Deficiência":"▲ Excesso"),h("td",{},h("b",{},(f<0?"Tonificar ":"Sedar ")+pt)),h("td",{},yang&&f<0?"não indicada":fo===pt?"é o próprio ponto":fo))})))):h("p",{},"Todos os pontos medidos estão dentro da faixa."),
     trat.length?h("p",{class:"sec",style:"margin-top:10px;font-size:13.5px"},"Ordem sugerida: primeiro as deficiências, depois os membros inferiores e os maiores desvios. Trate só o lado alterado; não é preciso tratar todos os canais na mesma sessão. Em gestantes, não use estes pontos sem avaliação: B67, por exemplo, é classicamente evitado. Fonte: Lobo, 2021 (o alerta para gestantes é do app)."):null);
   tela(h("div",{class:"linha entre np"},h("div",{},h("h1",{},p.nome),h("span",{class:"sec"},dt(ex.data)+" | "+ex.volt+" V | "+num(ex.tempo)+" s")),h("div",{class:"linha"},h("button",{class:"pri",onclick:()=>print()},"Gerar PDF"),h("a",{class:"bt",href:"#/medir/"+id},r.n<24?"Continuar medição":"Corrigir pontos"),h("a",{class:"bt",href:"#/p/"+p.id},"Voltar"))),
-    h("section",{class:"impr"},h("h1",{},"Ryodoraku"),imp),
+    h("section",{class:"impr"},h("div",{class:"cab"},h("img",{src:"logo-perdomo.png",alt:"Logo Paulo Perdomo"}),h("div",{},h("h1",{},"Diagnóstico Ryodoraku"),h("div",{},"Mapeamento aplicado à acupuntura"),h("b",{},"Paulo Perdomo")),h("img",{src:"logo-mevcor.png",alt:"Logo MevCor"})),imp),
     r.n<24?h("section",{class:"aviso"},"Sessão incompleta: "+r.n+" de 24 pontos. A média e a faixa usam só os pontos medidos e podem mudar."):null,
     h("section",{},h("div",{class:"nums"},h("div",{},h("b",{},r.media),"média, "+refM),h("div",{},h("b",{},qt(1)),"acima da faixa ▲"),h("div",{},h("b",{},qt(-1)),"abaixo da faixa ▼"),h("div",{},h("b",{},Object.values(r.dif).filter(Boolean).length),"canais com D≠E"),ant?h("div",{},h("b",{},ra.media),"média em "+dt(ant.data)):null),
       h("p",{style:"margin-top:12px"},h("b",{},"Superior (mãos): "),qt(1,"m")+" ▲ e "+qt(-1,"m")+" ▼\u2003\u2003",h("b",{},"Inferior (pés): "),qt(1,"p")+" ▲ e "+qt(-1,"p")+" ▼"),dica?h("p",{},dica):null,
@@ -398,7 +399,7 @@ function telaSobre(){
       h("p",{},"Pontos de medição, ordem, normalização, referências e pontos reguladores: Eliane Lobo, Diagnóstico Bioenergético Ryodoraku, 1ª edição, 2021."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.2.1.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.3.")));
 }
 /* ---------- rotas ---------- */
 const ir=r=>{if(location.hash===r)rota();else location.hash=r};
