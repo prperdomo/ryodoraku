@@ -485,7 +485,7 @@ function telaExame(id,antId){
       campo("Fator",h("input",{type:"number",min:.5,max:1.5,step:.01,value:cfg.aj,style:"width:110px",onchange:ev=>{const x=+ev.target.value;if(x>=.5&&x<=1.5){cfg.aj=x;gravaCfg()}telaExame(id,antId)}}))),
       h("p",{class:"sec",style:"margin-top:10px;font-size:14px"},"Multiplica as leituras do aparelho pelo fator, em todas as sessões. Não altera os valores guardados nem os digitados. O fator 0,78 vem de um único ponto comparado com o RDK (P9 esquerdo); ajuste-o quando houver mais pontos.")),
     h("section",{class:"np"},h("h2",{},"Dados da sessão"),h("div",{class:"grade"},camp("pa","Pressão arterial",{placeholder:"120/80"}),camp("tp","Temperatura do paciente (°C)",{inputmode:"decimal"}),camp("ta","Temperatura ambiente (°C)",{inputmode:"decimal"}),camp("peso","Peso (kg)",{inputmode:"decimal"}),camp("alt","Altura (m)",{inputmode:"decimal"}),campo("Observações",obs,"todo"))),
-    h("div",{class:"np"},botaoExcluir(ex)));
+    h("div",{class:"linha np"},h("button",{class:"pri",onclick:()=>print()},"Gerar PDF"),botaoExcluir(ex)));
 }
 /* ---------- backup e sobre ---------- */
 function validar(d){
@@ -530,7 +530,7 @@ function telaSobre(){
       h("p",{},"Figuras dos pontos: Claudia Focks, Guia prático de acupuntura, 2ª edição. Ficam protegidas pelo login do Guia Clínico."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.9.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.9.1.")));
 }
 /* ---------- acesso ---------- */
 // Barra a entrada no app. O código é público: aqui só há sal e derivação da senha, nunca a senha. Não cifra os dados guardados no navegador.
