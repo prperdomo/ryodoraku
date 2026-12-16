@@ -216,6 +216,10 @@ function telaPaciente(id){
     h("section",{class:"sec"},[p.nasc&&dia(p.nasc)+" ("+idade(p.nasc)+")",{F:"Feminino",M:"Masculino",O:"Outro"}[p.sexo],p.contato].filter(Boolean).join(" | ")||"Sem dados complementares",p.obs?h("p",{style:"margin-top:8px;white-space:pre-wrap"},p.obs):null),
     h("section",{},h("h2",{},"Sessões"),h("div",{class:"lista"},l.length?l.map(e=>{const r=calc(e);return h("a",{class:"item",href:(r.n<24?"#/medir/":"#/exame/")+e.id},h("b",{},dt(e.data)),h("span",{class:"sec"},r.n<24?"Incompleta: "+r.n+" de 24 pontos":"Média "+r.media+" | "+e.volt+" V"))}):h("p",{class:"sec"},"Nenhuma sessão ainda."))));
 }
+function botaoExcluir(ex,antes){return h("button",{class:"per",onclick:async()=>{
+  if(antes)antes();
+  if(await confirmar("Excluir a sessão de "+dt(ex.data)+"? Isso não pode ser desfeito.","Excluir","per")){db.exames=db.exames.filter(e=>e.id!==ex.id);gravar();ir("#/p/"+ex.pid)}
+}},"Excluir sessão")}
 function novaSessao(pid){const a=new Date().toISOString(),e={id:novoId(),pid,data:a,mod:a,volt:cfg.volt,tempo:cfg.tempo,ganho:1,norm:false,pts:3,v:{},man:{}};db.exames.push(e);if(gravar())ir("#/medir/"+e.id)}
 /* ---------- medição ---------- */
 let giro=0;
@@ -307,7 +311,8 @@ function telaMedir(id){
   tela(h("div",{class:"linha entre"},h("div",{},h("h1",{},p.nome),h("span",{class:"sec"},"Sessão de "+dt(ex.data)+"  "),cont),h("div",{class:"linha"},bRes,h("a",{class:"bt",href:"#/p/"+p.id},"Sair"))),
     h("div",{class:"medir"},h("section",{},tPonto,tLocal,tApoio,tValor,h("div",{class:"trilho"},barra),tFase,h("div",{class:"linha",style:"justify-content:center;margin:14px 0"},bNorm,bIni,h("button",{onclick:()=>{const i=ORDEM.indexOf(at);at=ORDEM[(i+23)%24];fase="soltar";pinta()}},"Anterior"),h("button",{onclick:()=>{const i=ORDEM.indexOf(at);at=ORDEM[(i+1)%24];fase="soltar";pinta()}},"Próximo")),f),
     h("section",{},cels,h("p",{class:"sec",style:"margin-top:10px;font-size:14px"},"Toque num valor para medir de novo. * valor digitado."+(cfg.ajOn?" Ajuste RDK ligado: leituras × "+num(cfg.aj)+".":"")))),
-    h("section",{},h("h2",{},"Ajustes da sessão"),h("div",{class:"grade"},campo("Voltagem",sV),campo("Tempo por ponto",sT),campo("Ganho U.N. (1 a 1,5)",iG),h("div",{class:"linha"},cx("som","Aviso sonoro"),cx("voz","Falar o ponto"))),h("p",{class:"sec",style:"margin-top:10px;font-size:14px"},"Voltagem, tempo e ganho ficam travados depois do primeiro valor, para que os 24 pontos sejam comparáveis. O ganho é preenchido pela normalização; você também pode digitar o valor mostrado pelo RDK. Tempo indicado no livro: 1,5 a 3 s.")));
+    h("section",{},h("h2",{},"Ajustes da sessão"),h("div",{class:"grade"},campo("Voltagem",sV),campo("Tempo por ponto",sT),campo("Ganho U.N. (1 a 1,5)",iG),h("div",{class:"linha"},cx("som","Aviso sonoro"),cx("voz","Falar o ponto"))),h("p",{class:"sec",style:"margin-top:10px;font-size:14px"},"Voltagem, tempo e ganho ficam travados depois do primeiro valor, para que os 24 pontos sejam comparáveis. O ganho é preenchido pela normalização; você também pode digitar o valor mostrado pelo RDK. Tempo indicado no livro: 1,5 a 3 s.")),
+    h("div",{},botaoExcluir(ex,()=>{if(ativo)parar()})));
 }
 /* ---------- gráfico ---------- */
 const s=(t,a,...f)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)e.setAttribute(k,a[k]);e.append(...f);return e};
@@ -393,7 +398,7 @@ function telaExame(id,antId){
       campo("Fator",h("input",{type:"number",min:.5,max:1.5,step:.01,value:cfg.aj,style:"width:110px",onchange:ev=>{const x=+ev.target.value;if(x>=.5&&x<=1.5){cfg.aj=x;gravaCfg()}telaExame(id,antId)}}))),
       h("p",{class:"sec",style:"margin-top:10px;font-size:14px"},"Multiplica as leituras do aparelho pelo fator, em todas as sessões. Não altera os valores guardados nem os digitados. O fator 0,78 vem de um único ponto comparado com o RDK (P9 esquerdo); ajuste-o quando houver mais pontos.")),
     h("section",{class:"np"},h("h2",{},"Dados da sessão"),h("div",{class:"grade"},camp("pa","Pressão arterial",{placeholder:"120/80"}),camp("tp","Temperatura do paciente (°C)",{inputmode:"decimal"}),camp("ta","Temperatura ambiente (°C)",{inputmode:"decimal"}),camp("peso","Peso (kg)",{inputmode:"decimal"}),camp("alt","Altura (m)",{inputmode:"decimal"}),campo("Observações",obs,"todo"))),
-    h("div",{class:"np"},h("button",{class:"per",onclick:async()=>{if(await confirmar("Excluir a sessão de "+dt(ex.data)+"? Isso não pode ser desfeito.","Excluir","per")){db.exames=db.exames.filter(e=>e.id!==id);gravar();ir("#/p/"+p.id)}}},"Excluir sessão")));
+    h("div",{class:"np"},botaoExcluir(ex)));
 }
 /* ---------- backup e sobre ---------- */
 function validar(d){
@@ -436,7 +441,7 @@ function telaSobre(){
       h("p",{},"Divergência entre as fontes: no canal do Rim, Lobo mede em R4 e Athayde em R5. O app usa R4."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.5.1.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.5.2.")));
 }
 /* ---------- rotas ---------- */
 const ir=r=>{if(location.hash===r)rota();else location.hash=r};
