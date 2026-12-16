@@ -76,10 +76,12 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:460px;box-shadow:0 20p
 @media print{@page{size:A4;margin:12mm}body{background:#fff;font-size:12px}header,.np,#dica{display:none!important}.impr{display:block}main{display:block;padding:0;max-width:none}
 section{border:0;padding:0;margin:0 0 12px;border-radius:0;break-inside:avoid}.rola{overflow:visible}.rola svg{min-width:0}table{font-size:11px}th,td{padding:2.5px 6px;font-size:11px}.nums b{font-size:17px}h1{font-size:19px}p.sec{font-size:10px!important}table{font-size:10px}th,td{padding:1.5px 6px;font-size:10px}section{margin:0 0 8px}.rola svg{max-height:88mm}.nums{gap:4px 22px}.nums div,.leg{font-size:10.5px}.leg i{width:10px;height:10px}.nums+p{margin-top:6px!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 @media print{section.presc{break-inside:auto}.presc tr,.enxuta{break-inside:avoid}.presc h3{break-after:avoid}.presc p,.enxuta p{font-size:11px;margin:4px 0}.enxuta{padding:6px 12px;margin:5px 0}.enxuta h3{font-size:14px;margin:0 0 3px}.presc h3{margin:8px 0 3px!important}.presc p.sec,.sinais~p.sec,section p.sec{margin:4px 0}}
+.fora header nav,.fora header .chip,.fora header button{display:none}.login{max-width:380px;margin:8vh auto 0}.login form{display:grid;gap:14px}.login label{display:grid;gap:4px}.login input{width:100%;box-sizing:border-box}
+@media(max-width:480px){header .chip{font-size:12px;padding:5px 8px}header button{padding:6px 10px;font-size:14px}}
 </style>
 </head>
 <body>
-<header><b>Ryodoraku</b><nav><a href="#/">Pacientes</a><a href="#/backup">Backup</a><a href="#/sobre">Sobre</a></nav><span id="chip" class="chip" role="status">Aparelho desconectado</span><button id="con">Conectar</button></header>
+<header><b>Ryodoraku</b><nav><a href="#/">Pacientes</a><a href="#/backup">Backup</a><a href="#/sobre">Sobre</a></nav><span id="chip" class="chip" role="status">Aparelho desconectado</span><button id="con">Conectar</button><button id="sair">Sair</button></header>
 <main id="tela"></main>
 <div id="dica" hidden></div>
 <dialog id="dlg"></dialog>
@@ -528,17 +530,39 @@ function telaSobre(){
       h("p",{},"Figuras dos pontos: Claudia Focks, Guia prático de acupuntura, 2ª edição. Ficam protegidas pelo login do Guia Clínico."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.8.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.9.")));
 }
+/* ---------- acesso ---------- */
+// Barra a entrada no app. O código é público: aqui só há sal e derivação da senha, nunca a senha. Não cifra os dados guardados no navegador.
+const ACESSO={salt:"7bNaBPL2oLpdYFauOELC8Q==",iter:1000000,v:"EGGBel/fTwfrcrcPiTkas+5CfCk+NKtM2MDqM8px54M="},CS="ryodoraku:acesso";
+const dentro=()=>{try{return sessionStorage.getItem(CS)===ACESSO.v}catch(e){return false}};
+async function confere(us,se){
+  const b=await crypto.subtle.importKey("raw",new TextEncoder().encode(us.trim().toLowerCase()+"\n"+se),"PBKDF2",false,["deriveBits"]);
+  const k=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:Uint8Array.from(atob(ACESSO.salt),c=>c.charCodeAt(0)),iterations:ACESSO.iter},b,256);
+  return btoa(String.fromCharCode(...new Uint8Array(k)))===ACESSO.v;
+}
+function telaLogin(){
+  const u=h("input",{autocomplete:"username",autocapitalize:"none",spellcheck:"false",required:true}),s=h("input",{type:"password",autocomplete:"current-password",required:true}),av=h("p",{role:"alert",style:"margin:0;min-height:1.4em"}),bt=h("button",{class:"pri",type:"submit"},"Entrar");
+  tela(h("section",{class:"login"},h("h1",{},"Entrar"),h("form",{onsubmit:async ev=>{
+    ev.preventDefault();if(bt.disabled)return;bt.disabled=true;av.textContent="Conferindo...";let ok=false,erro="Usuário ou senha incorretos.";
+    try{ok=await confere(u.value,s.value)}catch(e){erro="Não foi possível conferir a senha. Abra o app pelo endereço https."}
+    if(ok){sessionStorage.setItem(CS,ACESSO.v);rota();return}
+    bt.disabled=false;av.textContent=erro;s.value="";s.focus();
+  }},h("label",{},"Usuário",u),h("label",{},"Senha",s),bt,av)));
+  u.focus();
+}
+function sair(){try{sessionStorage.removeItem(CS)}catch(e){}document.querySelectorAll("dialog[open]").forEach(d=>d.close());location.hash="#/";rota()}
 /* ---------- rotas ---------- */
 const ir=r=>{if(location.hash===r)rota();else location.hash=r};
 function rota(){
   giro++;saiu=null;document.title="Ryodoraku";if(window.speechSynthesis)speechSynthesis.cancel();
+  document.body.classList.toggle("fora",!dentro());if(!dentro())return telaLogin();
   const[,a,b]=(location.hash||"#/").split("/");
   document.querySelectorAll("nav a").forEach(x=>x.classList.toggle("at",x.getAttribute("href")===(["backup","sobre"].includes(a)?"#/"+a:"#/")));
   ({novo:()=>telaCadastro(),editar:()=>telaCadastro(b),p:()=>telaPaciente(b),medir:()=>telaMedir(b),exame:()=>telaExame(b),backup:telaBackup,sobre:telaSobre}[a]||telaPacientes)();
   scrollTo(0,0);
 }
+document.getElementById("sair").onclick=sair;
 addEventListener("hashchange",rota);
 addEventListener("storage",e=>{if(e.key===CH){db=ler();rota()}});
 if(!navigator.usb)chip("Navegador sem acesso à USB");
