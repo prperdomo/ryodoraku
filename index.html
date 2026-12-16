@@ -456,7 +456,7 @@ function telaExame(id,antId){
       h("td",{},ha===pt?"mesmo ponto ("+ha+")":leve?h("b",{},ha):ha),h("td",{},yang&&f<0?"não indicado":fo===pt?"mesmo ponto ("+fo+")":fo));
   };
   const tabela=(cl,cab,linhas)=>h("div",{class:"rola"},h("table",{class:cl},h("thead",{},h("tr",{},cab.map(x=>h("th",{scope:"col"},x)))),h("tbody",{},linhas)));
-  const semEA=p.implante==="sim",perfil=r.media>60?"Média acima de 60: use poucos pontos, com estímulo mais forte nos reguladores e leve nos demais. Ao tonificar, mantenha o estímulo suave.":r.media<40?"Média abaixo de 40: use estímulo fraco nos reguladores e mais forte nos demais.":"Média entre 40 e 60: siga o estímulo indicado para cada ação.";
+  const semEA=p.implante==="sim";
   const nota=(...x)=>h("p",{class:"sec",style:"margin-top:8px;font-size:13.5px"},...x);
   const queixas=textoQueixas(trat),secSinais=queixas?h("section",{},h("h2",{},"Possíveis queixas associadas"),h("p",{class:"queixas"},queixas)):null;
   const secTrat=h("section",{class:"presc"},h("h2",{},"Prescrição de pontos"),trat.length?[
@@ -465,7 +465,7 @@ function telaExame(id,antId){
       trat.length>enxuta.length?h("p",{},"A lista completa tem "+pl(trat.length,"ponto","pontos")+" e "+pl(nAp(trat),"aplicação","aplicações")+". Segundo Lobo, ao tratar alguns canais, os demais tendem a se reequilibrar. Meça de novo após 3 a 4 dias, no mínimo, antes de escolher os próximos."):null),
     h("h3",{style:"font-size:15px;margin:14px 0 6px"},"Lista completa"),
     tabela("trat",["Canal","Lado","Situação","Ponto regulador","Harmonização","Ponto-fonte"],trat.map(linhaTrat)),
-    h("h3",{style:"font-size:15px;margin:16px 0 6px"},"Estímulo"),h("p",{},perfil+(cfg.ajOn?" Esta média depende do ajuste RDK provisório.":"")),
+    h("h3",{style:"font-size:15px;margin:16px 0 6px"},"Estímulo"),
     tabela("trat",["Ação","Agulha e moxa",...(semEA?[]:["Eletroacupuntura","Caneta monopolar"])],[
       ["Tonificar","Suave, superficial e breve; moxa","2 Hz em burst, 3 s ligado e 3 s desligado, 15 min","2 Hz por 5 s"],
       ["Harmonizar","Não informado na fonte","2 Hz e 15 Hz alternados a cada 3 s, 20 min","15 Hz por 10 s"],
@@ -528,6 +528,7 @@ function telaSobre(){
       h("p",{},"Possíveis queixas: reúnem os sinais de todos os canais alterados, do maior para o menor desvio, citados tanto por Lobo quanto por Athayde. A deficiência da Vesícula Biliar não tem sinal em comum nas duas fontes, por isso não acrescenta nenhum. Sinais repetidos ou equivalentes aparecem uma vez só. Como cada canal traz os seus, pode haver sinais opostos, como insônia e sonolência. São associações da literatura para orientar a conversa, não um diagnóstico. Dor no peito, falta de ar intensa ou sintomas súbitos exigem atendimento imediato."),
       h("p",{},"Ordem da lista completa: primeiro as deficiências, depois os membros inferiores, os canais alterados dos dois lados e os maiores desvios. Trate só o lado alterado; não é preciso tratar todos os canais na mesma sessão."),
       h("p",{},"Harmonização: alternativa ao ponto regulador quando a alteração é discreta (em negrito), quando há dúvida sobre excesso ou deficiência, ou quando o ponto regulador incomoda o paciente."),
+      h("p",{},"Intensidade do estímulo (Athayde): com média acima de 60, poucos pontos, estímulo mais forte nos reguladores e leve nos demais, mantendo suave a tonificação; com média abaixo de 40, estímulo fraco nos reguladores e mais forte nos demais. A média muda com o ajuste RDK."),
       h("p",{},"Eletroacupuntura: onda bifásica, largura de pulso de 200 µs. Não use em quem tem marca-passo ou outro implante eletrônico; em epilepsia, arritmia ou gestação, só com avaliação. Não passe corrente através do tórax."),
       h("p",{},"Gestantes: não use estes pontos sem avaliação; B67, por exemplo, é classicamente evitado. Respeite a profundidade segura de cada ponto."),
       h("p",{},"Origem: pontos reguladores, as duas fontes; ponto-fonte e ordem, Lobo; harmonização e estímulo, Athayde. São do app: os alertas de segurança, o máximo de 3 canais na sugestão enxuta e o limite de alteração discreta (até 1,5 vez a faixa).")),
@@ -539,7 +540,7 @@ function telaSobre(){
       h("p",{},"Figuras dos pontos: Claudia Focks, Guia prático de acupuntura, 2ª edição. Ficam protegidas pelo login do Guia Clínico."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.9.5.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.9.6.")));
 }
 /* ---------- acesso ---------- */
 // Barra a entrada no app. O código é público: aqui só há sal e derivação da senha, nunca a senha. Não cifra os dados guardados no navegador.
