@@ -68,6 +68,7 @@ td.fora{font-weight:700}
 #dica{position:fixed;pointer-events:none;background:#1f2433;color:#fff;border-radius:8px;padding:8px 11px;font-size:14px;z-index:9;white-space:pre-line}
 dialog{border:0;border-radius:14px;padding:22px;max-width:460px;box-shadow:0 20px 60px #0005}dialog::backdrop{background:#1f243380}
 .impr{display:none}
+.linpac{font-size:17px;font-weight:700;color:#1f0d5c;background:#eaf4fa;border-left:4px solid #98cde5;padding:5px 10px;margin-bottom:6px;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .cab{display:grid;grid-template-columns:28mm 1fr 28mm;gap:6mm;align-items:center;text-align:center;color:#1f0d5c;border-bottom:1.5px solid #98cde5;padding-bottom:3mm;margin-bottom:3mm}.cab img{width:100%;max-height:21mm;object-fit:contain}.cab h1{font-size:30px!important;line-height:1.15;margin:0 0 3px}.cab div div{font-size:14px}
 @media(max-width:760px){.medir{grid-template-columns:minmax(0,1fr)}main{padding:12px}header{padding:10px 12px}.valor{font-size:72px}}
 @media print{@page{size:A4;margin:12mm}body{background:#fff;font-size:12px}header,.np,#dica{display:none!important}.impr{display:block}main{display:block;padding:0;max-width:none}
@@ -397,7 +398,7 @@ function telaExame(id,antId){
   const outros=examesDe(p.id).filter(e=>e.id!==id&&calc(e).n),ant=outros.find(e=>e.id===antId),ra=ant&&calc(ant),V=vis(ex),VA=ant&&vis(ant);
   document.title="Ryodoraku - "+p.nome+" - "+new Date(ex.data).toLocaleDateString("pt-BR").replaceAll("/","-");
   const camp=(k,rot,a)=>campo(rot,h("input",{value:ex[k]||"",...a,onchange:ev=>{ex[k]=ev.target.value.trim();ex.mod=new Date().toISOString();gravar();imp.replaceChildren(...dados())}}));
-  const dados=()=>[[p.nome,p.nasc&&idade(p.nasc,ex.data),dt(ex.data)].filter(Boolean).join(" | "),h("br"),[ex.volt+" V",num(ex.tempo)+" s por ponto","ganho "+num(ex.ganho),cfg.ajOn&&"ajuste RDK × "+num(cfg.aj),ex.pa&&"PA "+ex.pa,ex.tp&&"paciente "+ex.tp+" °C",ex.ta&&"ambiente "+ex.ta+" °C",ex.peso&&ex.peso+" kg",ex.alt&&ex.alt+" m"].filter(Boolean).join(" | "),ex.obs?h("p",{style:"white-space:pre-wrap;margin-top:6px"},ex.obs):""];
+  const dados=()=>[h("div",{class:"linpac"},[p.nome,p.nasc&&idade(p.nasc,ex.data),dt(ex.data)].filter(Boolean).join(" | ")),[ex.volt+" V",num(ex.tempo)+" s por ponto","ganho "+num(ex.ganho),cfg.ajOn&&"ajuste RDK × "+num(cfg.aj),ex.pa&&"PA "+ex.pa,ex.tp&&"paciente "+ex.tp+" °C",ex.ta&&"ambiente "+ex.ta+" °C",ex.peso&&ex.peso+" kg",ex.alt&&ex.alt+" m"].filter(Boolean).join(" | "),ex.obs?h("p",{style:"white-space:pre-wrap;margin-top:6px"},ex.obs):""];
   const imp=h("div",{},...dados());
   const obs=h("textarea",{rows:3,value:ex.obs||"",onchange:ev=>{ex.obs=ev.target.value.trim();ex.mod=new Date().toISOString();gravar();imp.replaceChildren(...dados())}});
   const cel=k=>{const f=r.fora[k];return h("td",{class:f?"fora":""},V[k]>0?V[k]+(ex.man[k]?"*":"")+(f>0?" ▲":f<0?" ▼":""):"--")};
@@ -490,7 +491,7 @@ function telaSobre(){
       h("p",{},"Figuras dos pontos: Claudia Focks, Guia prático de acupuntura, 2ª edição. Ficam protegidas pelo login do Guia Clínico."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.6.1.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.6.2.")));
 }
 /* ---------- rotas ---------- */
 const ir=r=>{if(location.hash===r)rota();else location.hash=r};
