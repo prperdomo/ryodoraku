@@ -52,6 +52,8 @@ a.item:hover{border-color:var(--ac)}
 .trilho{height:16px;background:#e8eaf3;border-radius:8px;overflow:hidden;margin:10px 0 14px}.trilho>div{height:100%;width:0;background:var(--ac)}
 .cels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;align-items:center}
 .cels>span{font-size:14px}.cels button{padding:6px;text-align:center}
+.cels button.pt{border-color:transparent;background:none;color:var(--ac);font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px}
+#figd{max-width:min(860px,94vw);width:100%}#figd img{display:block;width:auto;max-width:100%;max-height:62vh;margin:10px auto;border-radius:8px}#figd form{display:grid;gap:12px;max-width:320px}
 .cels button.at{border:2px solid var(--ac);background:#eeedfd;font-weight:700}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -77,6 +79,7 @@ section{border:0;padding:0;margin:0 0 12px;border-radius:0;break-inside:avoid}.r
 <main id="tela"></main>
 <div id="dica" hidden></div>
 <dialog id="dlg"></dialog>
+<dialog id="figd"></dialog>
 <script>
 "use strict";
 /* ---------- conteúdo ---------- */
@@ -242,7 +245,7 @@ function telaMedir(id){
     tLocal.textContent=ptDe(c,ex)!==c.pt?"Sessão da versão 1.1: siga no ponto "+ptDe(c,ex)+" ou inicie uma nova sessão.":(at[0]==="m"?"Mão ":"Pé ")+(at[0]==="m"?(at[2]==="d"?"direita":"esquerda"):ladoTx[at[2]])+": "+c.local+".";
     cont.textContent=n+" de 24 pontos";bIni.textContent=ativo?"Pausar leitura":"Iniciar leitura";const liv=dev&&p.implante!=="sim",pronto=ex.norm||n>0;bIni.hidden=!ativo&&!pronto;bIni.disabled=!liv;bNorm.hidden=ativo||n>0;bNorm.disabled=!liv;bNorm.className=pronto?"":"pri";bNorm.textContent=ex.norm?"Normalizar de novo":"Normalizar";
     sV.disabled=sT.disabled=iG.disabled=ativo||n>0;bRes.hidden=!n;bRes.className="bt"+(n===24?" pri":"");
-    cels.replaceChildren(h("b",{},"Ponto"),h("b",{},"Direito"),h("b",{},"Esquerdo"),...CANAIS.flatMap(c=>[h("b",{},ptDe(c,ex)),...["d","e"].map(l=>{const k=c.id+l;return h("button",{class:k===at?"at":"","aria-label":nomePt(k)+(ex.v[k]?": "+V[k]:": sem valor"),onclick:()=>{at=k;fase="soltar";ini=0;pinta()}},ex.v[k]>0?V[k]+(ex.man[k]?"*":""):"--")})]));
+    cels.replaceChildren(h("b",{},"Ponto"),h("b",{},"Direito"),h("b",{},"Esquerdo"),...CANAIS.flatMap(c=>[h("button",{class:"pt","aria-label":"Ver a figura do ponto "+ptDe(c,ex),onclick:()=>figura(c)},ptDe(c,ex)),...["d","e"].map(l=>{const k=c.id+l;return h("button",{class:k===at?"at":"","aria-label":nomePt(k)+(ex.v[k]?": "+V[k]:": sem valor"),onclick:()=>{at=k;fase="soltar";ini=0;pinta()}},ex.v[k]>0?V[k]+(ex.man[k]?"*":""):"--")})]));
     if(!ativo){tFase.textContent=p.implante==="sim"?"Leitura bloqueada por implante eletrônico":dev?(ex.norm||calc(ex).n?"Pronto para iniciar":"Encoste o bastão de leitura no de apoio e clique em Normalizar"):"Conecte o aparelho ou digite os valores";tValor.textContent="--";barra.style.width=0}
   }
   function registra(v,manual){
@@ -252,7 +255,12 @@ function telaMedir(id){
     if(prox){at=prox;if(ativo)falar(nomePt(at))}else{parar();bipe(1300,500);falar("Medição concluída");tFase.textContent="Medição concluída"}
     return prox;
   }
-  let fase="soltar",ini=0;
+  let fase="soltar",ini=0,lendo=false;
+  async function figura(c){ // pausa a leitura enquanto a figura está aberta e retoma ao fechar
+    const lia=lendo;if(ativo)parar();
+    await verPonto(c,ptDe(c,ex));
+    if(lia&&meu===giro){await new Promise(r=>setTimeout(r,300));if(!ativo)iniciar()}
+  }
   async function liberado(){
     if(p.implante!=="nao"){
       if(p.implante==="sim"||!await confirmar(p.nome+" tem marca-passo ou outro implante eletrônico? Só continue se a resposta for não.","Não tem, continuar"))return false;
@@ -282,7 +290,7 @@ function telaMedir(id){
   }
   async function iniciar(){
     if(!await liberado()||!(ex.norm||calc(ex).n))return;
-    ativo=true;fase="soltar";ini=0;pinta();falar(nomePt(at));bipe(660,80);
+    ativo=lendo=true;fase="soltar";ini=0;pinta();falar(nomePt(at));bipe(660,80);
     try{trava=await navigator.wakeLock.request("screen")}catch(e){}
     let falhas=0;
     while(ativo&&meu===giro){
@@ -304,13 +312,13 @@ function telaMedir(id){
     }
     if(ativo)parar();
   }
-  function parar(){ativo=false;if(trava){trava.release().catch(()=>{});trava=null}if(meu===giro)pinta()}
+  function parar(){ativo=lendo=false;if(trava){trava.release().catch(()=>{});trava=null}if(meu===giro)pinta()}
   saiu=()=>{if(meu===giro&&!ativo)pinta()};
   const f=h("form",{class:"linha",onsubmit:ev=>{ev.preventDefault();const v=Math.trunc(+man.value);if(v>=1&&v<=255){registra(v,true);man.value="";fase="soltar";pinta();man.focus()}}},man,h("button",{},"Gravar valor digitado"));
   pinta();
   tela(h("div",{class:"linha entre"},h("div",{},h("h1",{},p.nome),h("span",{class:"sec"},"Sessão de "+dt(ex.data)+"  "),cont),h("div",{class:"linha"},bRes,h("a",{class:"bt",href:"#/p/"+p.id},"Sair"))),
     h("div",{class:"medir"},h("section",{},tPonto,tLocal,tApoio,tValor,h("div",{class:"trilho"},barra),tFase,h("div",{class:"linha",style:"justify-content:center;margin:14px 0"},bNorm,bIni,h("button",{onclick:()=>{const i=ORDEM.indexOf(at);at=ORDEM[(i+23)%24];fase="soltar";pinta()}},"Anterior"),h("button",{onclick:()=>{const i=ORDEM.indexOf(at);at=ORDEM[(i+1)%24];fase="soltar";pinta()}},"Próximo")),f),
-    h("section",{},cels,h("p",{class:"sec",style:"margin-top:10px;font-size:14px"},"Toque num valor para medir de novo. * valor digitado."+(cfg.ajOn?" Ajuste RDK ligado: leituras × "+num(cfg.aj)+".":"")))),
+    h("section",{},cels,h("p",{class:"sec",style:"margin-top:10px;font-size:14px"},"Toque no ponto para ver a figura ou num valor para medir de novo. * valor digitado."+(cfg.ajOn?" Ajuste RDK ligado: leituras × "+num(cfg.aj)+".":"")))),
     h("section",{},h("h2",{},"Ajustes da sessão"),h("div",{class:"grade"},campo("Voltagem",sV),campo("Tempo por ponto",sT),campo("Ganho U.N. (1 a 1,5)",iG),h("div",{class:"linha"},cx("som","Aviso sonoro"),cx("voz","Falar o ponto"))),h("p",{class:"sec",style:"margin-top:10px;font-size:14px"},"Voltagem, tempo e ganho ficam travados depois do primeiro valor, para que os 24 pontos sejam comparáveis. O ganho é preenchido pela normalização; você também pode digitar o valor mostrado pelo RDK. Tempo indicado no livro: 1,5 a 3 s.")),
     h("div",{},botaoExcluir(ex,()=>{if(ativo)parar()})));
 }
@@ -342,6 +350,46 @@ function grafico(ex,r,ant){
     z.onpointerleave=()=>$("dica").hidden=true;g.append(z)});
   return g;
 }
+/* ---------- figuras dos pontos (livro da Focks; publicadas só cifradas) ---------- */
+const FIG={"v": "13aded78", "iter": 600000, "salt": "GD98WsiWkEhbhIksX2E3oA==", "iv": "g+K5VzH/woWnVtFX", "ct": "pSb9x2qqDJ6vMu7j4Fo+tl6Tb4mLp+a7Rc22XpyuWPr3AnP27DfPTplG+xjPy4Qa", "pts": ["P9", "PC7", "C7", "ID5", "TA4", "IG5", "BA3", "F3", "R4", "B65", "VB40", "E42", "ID4", "IG4", "R3", "B64"]};
+const u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)),CF=CH+":fig";
+const abreAES=async(k,iv,ct)=>crypto.subtle.decrypt({name:"AES-GCM",iv},await crypto.subtle.importKey("raw",k,"AES-GCM",false,["decrypt"]),ct);
+function chaveFig(){try{const x=JSON.parse(localStorage.getItem(CF)||"null");return x&&x.v===FIG.v?u8(x.k):null}catch(e){return null}}
+async function entrarFig(us,se){
+  const b=await crypto.subtle.importKey("raw",new TextEncoder().encode(us.trim().toLowerCase()+"\n"+se),"PBKDF2",false,["deriveBits"]);
+  const k=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:u8(FIG.salt),iterations:FIG.iter},b,256);
+  const c=new Uint8Array(await abreAES(k,u8(FIG.iv),u8(FIG.ct)));
+  localStorage.setItem(CF,JSON.stringify({v:FIG.v,k:btoa(String.fromCharCode(...c))}));return c;
+}
+async function baixaFig(pt){ // guarda a figura cifrada no navegador, para uso sem internet
+  const u="fig/"+pt+".bin?v="+FIG.v,c=await caches.open("ryodoraku-fig").catch(()=>null);let r=c&&await c.match(u);
+  if(!r){r=await fetch(u);if(!r.ok)throw new Error("figura não encontrada");if(c)await c.put(u,r.clone()).catch(()=>{})}
+  return new Uint8Array(await r.arrayBuffer());
+}
+function verPonto(c,pt){return new Promise(fim=>{
+  const d=$("figd"),corpo=h("div",{});let url="";
+  d.replaceChildren(h("div",{class:"linha entre"},h("h2",{style:"margin:0"},pt+", "+c.nome),h("button",{onclick:()=>d.close()},"Fechar")),pt===c.pt?h("p",{class:"sec",style:"margin-top:6px"},c.local[0].toUpperCase()+c.local.slice(1)+"."):"",corpo);
+  d.onclose=()=>{if(url)URL.revokeObjectURL(url);d.replaceChildren();fim()};
+  async function mostra(k){
+    corpo.replaceChildren(h("p",{role:"status"},"Carregando a figura..."));
+    let b;try{b=await baixaFig(pt)}catch(e){corpo.replaceChildren(h("p",{role:"status"},"Não foi possível carregar a figura. Conecte à internet e tente de novo."));return}
+    try{b=await abreAES(k,b.slice(0,12),b.slice(12))}catch(e){localStorage.removeItem(CF);return login("Entre de novo para ver as figuras.")}
+    if(!d.open)return;
+    url=URL.createObjectURL(new Blob([b],{type:"image/jpeg"}));
+    const leg={BA3:" Na figura, o ponto aparece como BP-3.",PC7:" Na figura, o ponto aparece como CS-7."}[pt]||"";
+    corpo.replaceChildren(h("img",{src:url,alt:"Localização do ponto "+pt}),h("p",{class:"sec",style:"font-size:13.5px"},"Fonte: Claudia Focks, Guia prático de acupuntura, 2ª edição."+leg));
+  }
+  function login(msg){
+    const u=h("input",{autocomplete:"username",autocapitalize:"none",required:true}),s=h("input",{type:"password",autocomplete:"current-password",required:true}),av=h("p",{role:"status",style:"margin:0"},msg),bt=h("button",{class:"pri",type:"submit"},"Ver figuras");
+    corpo.replaceChildren(h("form",{style:"margin-top:12px",onsubmit:async ev=>{
+      ev.preventDefault();bt.disabled=true;av.textContent="Verificando...";
+      let k;try{k=await entrarFig(u.value,s.value)}catch(e){av.textContent="Usuário ou senha incorretos.";bt.disabled=false;return}
+      await mostra(k);
+      for(const x of FIG.pts)baixaFig(x).catch(()=>{}); // guarda todas para uso sem internet
+    }},av,campo("Usuário",u),campo("Senha",s),bt));u.focus();
+  }
+  d.showModal();const k=chaveFig();k?mostra(k):login("As figuras são de livro e ficam protegidas. Use o usuário e a senha do Guia Clínico; o app pede só uma vez neste navegador.");
+})}
 /* ---------- resultado ---------- */
 function telaExame(id,antId){
   const ex=exa(id),p=ex&&pac(ex.pid);if(!p)return ir("#/");
@@ -439,9 +487,10 @@ function telaSobre(){
       h("p",{},"Pontos de medição, ordem, normalização, referências e pontos reguladores: Eliane Lobo, Diagnóstico Bioenergético Ryodoraku, 1ª edição, 2021."),
       h("p",{},"Pontos de harmonização e parâmetros de estímulo: Fabio B. Athayde, apostila do Curso de Eletrodiagnóstico em Acupuntura, Ryodoraku 2.0."),
       h("p",{},"Divergência entre as fontes: no canal do Rim, Lobo mede em R4 e Athayde em R5. O app usa R4."),
+      h("p",{},"Figuras dos pontos: Claudia Focks, Guia prático de acupuntura, 2ª edição. Ficam protegidas pelo login do Guia Clínico."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.5.2.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.6.")));
 }
 /* ---------- rotas ---------- */
 const ir=r=>{if(location.hash===r)rota();else location.hash=r};
