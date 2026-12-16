@@ -238,7 +238,7 @@ function telaMedir(id){
     tLocal.textContent=ptDe(c,ex)!==c.pt?"Sessão da versão 1.1: siga no ponto "+ptDe(c,ex)+" ou inicie uma nova sessão.":(at[0]==="m"?"Mão ":"Pé ")+(at[0]==="m"?(at[2]==="d"?"direita":"esquerda"):ladoTx[at[2]])+": "+c.local+".";
     cont.textContent=n+" de 24 pontos";bIni.textContent=ativo?"Pausar leitura":"Iniciar leitura";const liv=dev&&p.implante!=="sim",pronto=ex.norm||n>0;bIni.hidden=!ativo&&!pronto;bIni.disabled=!liv;bNorm.hidden=ativo||n>0;bNorm.disabled=!liv;bNorm.className=pronto?"":"pri";bNorm.textContent=ex.norm?"Normalizar de novo":"Normalizar";
     sV.disabled=sT.disabled=iG.disabled=ativo||n>0;bRes.hidden=!n;bRes.className="bt"+(n===24?" pri":"");
-    cels.replaceChildren(h("b",{},"Canal"),h("b",{},"Direito"),h("b",{},"Esquerdo"),...CANAIS.flatMap(c=>[h("span",{},h("b",{},c.sig)," "+ptDe(c,ex)),...["d","e"].map(l=>{const k=c.id+l;return h("button",{class:k===at?"at":"","aria-label":nomePt(k)+(ex.v[k]?": "+V[k]:": sem valor"),onclick:()=>{at=k;fase="soltar";ini=0;pinta()}},ex.v[k]>0?V[k]+(ex.man[k]?"*":""):"--")})]));
+    cels.replaceChildren(h("b",{},"Ponto"),h("b",{},"Direito"),h("b",{},"Esquerdo"),...CANAIS.flatMap(c=>[h("b",{},ptDe(c,ex)),...["d","e"].map(l=>{const k=c.id+l;return h("button",{class:k===at?"at":"","aria-label":nomePt(k)+(ex.v[k]?": "+V[k]:": sem valor"),onclick:()=>{at=k;fase="soltar";ini=0;pinta()}},ex.v[k]>0?V[k]+(ex.man[k]?"*":""):"--")})]));
     if(!ativo){tFase.textContent=p.implante==="sim"?"Leitura bloqueada por implante eletrônico":dev?(ex.norm||calc(ex).n?"Pronto para iniciar":"Encoste o bastão de leitura no de apoio e clique em Normalizar"):"Conecte o aparelho ou digite os valores";tValor.textContent="--";barra.style.width=0}
   }
   function registra(v,manual){
@@ -436,7 +436,7 @@ function telaSobre(){
       h("p",{},"Divergência entre as fontes: no canal do Rim, Lobo mede em R4 e Athayde em R5. O app usa R4."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.5.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.5.1.")));
 }
 /* ---------- rotas ---------- */
 const ir=r=>{if(location.hash===r)rota();else location.hash=r};
