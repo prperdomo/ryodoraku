@@ -68,12 +68,14 @@ td.fora{font-weight:700}
 #dica{position:fixed;pointer-events:none;background:#1f2433;color:#fff;border-radius:8px;padding:8px 11px;font-size:14px;z-index:9;white-space:pre-line}
 dialog{border:0;border-radius:14px;padding:22px;max-width:460px;box-shadow:0 20px 60px #0005}dialog::backdrop{background:#1f243380}
 .impr{display:none}
+.sinais td:first-child,.sinais td:nth-child(2){white-space:nowrap}.sinais td:last-child{white-space:normal;min-width:240px}
 .enxuta{background:#eaf4fa;border-left:4px solid #98cde5;padding:10px 14px;margin:8px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.enxuta h3{font-size:16px;margin:0 0 6px;color:#1f0d5c}.enxuta p{margin:8px 0 0;font-size:13.5px}
 .linpac{font-size:17px;font-weight:700;color:#1f0d5c;background:#eaf4fa;border-left:4px solid #98cde5;padding:5px 10px;margin-bottom:6px;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .cab{display:grid;grid-template-columns:28mm 1fr 28mm;gap:6mm;align-items:center;text-align:center;color:#1f0d5c;border-bottom:1.5px solid #98cde5;padding-bottom:3mm;margin-bottom:3mm}.cab img{width:100%;max-height:21mm;object-fit:contain}.cab h1{font-size:30px!important;line-height:1.15;margin:0 0 3px}.cab div div{font-size:14px}
 @media(max-width:760px){.medir{grid-template-columns:minmax(0,1fr)}main{padding:12px}header{padding:10px 12px}.valor{font-size:72px}}
 @media print{@page{size:A4;margin:12mm}body{background:#fff;font-size:12px}header,.np,#dica{display:none!important}.impr{display:block}main{display:block;padding:0;max-width:none}
 section{border:0;padding:0;margin:0 0 12px;border-radius:0;break-inside:avoid}.rola{overflow:visible}.rola svg{min-width:0}table{font-size:11px}th,td{padding:2.5px 6px;font-size:11px}.nums b{font-size:17px}h1{font-size:19px}p.sec{font-size:10px!important}table{font-size:10px}th,td{padding:1.5px 6px;font-size:10px}section{margin:0 0 8px}.rola svg{max-height:88mm}.nums{gap:4px 22px}.nums div,.leg{font-size:10.5px}.leg i{width:10px;height:10px}.nums+p{margin-top:6px!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{section.presc{break-inside:auto}.presc tr,.enxuta{break-inside:avoid}.presc h3{break-after:avoid}.presc p,.enxuta p{font-size:11px;margin:4px 0}.enxuta{padding:6px 12px;margin:5px 0}.enxuta h3{font-size:14px;margin:0 0 3px}.presc h3{margin:8px 0 3px!important}.presc p.sec,.sinais~p.sec,section p.sec{margin:4px 0}}
 </style>
 </head>
 <body>
@@ -114,6 +116,20 @@ const V11={m4:"ID4",m6:"IG4",p3:"R3",p4:"B64"},ptDe=(c,ex)=>ex.pts===2&&V11[c.id
 const REG={m1:["P9","P5","P9"],m2:["PC9","PC7","PC7"],m3:["C9","C7","C7"],m4:["ID3","ID8","ID4"],m5:["TA3","TA10","TA4"],m6:["IG11","IG2","IG4"],p1:["BA2","BA5","BA3"],p2:["F8","F2","F3"],p3:["R7","R1","R3"],p4:["B67","B65","B64"],p5:["VB43","VB38","VB40"],p6:["E41","E45","E42"]};
 // Harmonização (Athayde): alternativa quando a alteração é discreta, há dúvida ou o ponto regulador incomoda.
 const HARM={m1:"P5",m2:"PC3",m3:"C3",m4:"ID8",m5:"TA10",m6:"IG11",p1:"BA9",p2:"F8",p3:"R10",p4:"B40",p5:"VB34",p6:"E36"};
+// Sinais associados, resumidos de Lobo (2021) e Athayde: [nas duas fontes, em uma delas]. Sem nomes de doenças graves, de propósito.
+const SINAIS={
+ m1:{e:["rigidez nos ombros, dor na região das escápulas","tosse ou congestão respiratória, insônia com agitação"],d:["alterações da respiração","garganta seca, extremidades frias, tristeza"]},
+ m2:{e:["rubor facial, dor no braço","opressão no peito, mudanças de humor"],d:["palpitações, alterações da fala","alterações do sono, cansaço e desânimo"]},
+ m3:{e:["garganta seca, constipação, dor no trajeto do canal","agitação ou ansiedade, insônia"],d:["sensação de sufoco","palpitações, memória fraca, angústia"]},
+ m4:{e:["dor ou rigidez no pescoço, dor de garganta, dor no trajeto do canal","pouca urina ou dor ao urinar"],d:["dor de cabeça, zumbido, diarreia","peso nas extremidades"]},
+ m5:{e:["zumbido ou queixa auditiva, alterações ao urinar","garganta inflamada, irritação ou insônia"],d:["cansaço, sensação de frio, alterações da respiração","tontura ou náusea"]},
+ m6:{e:["constipação, dor ou rigidez nos ombros, dor de cabeça","dor de dente ou na gengiva, acne ou coceira"],d:["diarreia, alterações de pele, peso ou rigidez nos ombros","nariz entupido ou com secreção"]},
+ p1:{e:["distensão abdominal, queixas do estômago, constipação","tristeza ou pesadelos"],d:["cansaço, falta de apetite, inchaço, má digestão",""]},
+ p2:{e:["irritabilidade, insônia, tontura, dor lombar, queixas nos olhos",""],d:["tontura, queixas nos olhos","libido reduzida, pouca energia, pés frios"]},
+ p3:{e:["dor lombar, garganta ou língua seca, alterações da função sexual","pés quentes ou doloridos"],d:["fraqueza, memória ou concentração reduzida, alterações da função sexual","pernas e pés frios"]},
+ p4:{e:["dor ou rigidez na coluna, dor de cabeça, queixas nos olhos","agitação ou oscilação de humor"],d:["rigidez na nuca, dor nas costas","dormência, peso ou fraqueza nas pernas, urina abundante"]},
+ p5:{e:["irritabilidade, sonolência, falta de apetite, dor no trajeto do canal","gosto amargo na boca"],d:["","tontura, dor de cabeça, dor lombar, formigamento na lateral da perna"]},
+ p6:{e:["desconforto no estômago, apetite aumentado","náusea, sono agitado"],d:["digestão lenta ou dor abdominal, diarreia, rosto inchado, desânimo",""]}};
 const DISCRETA=105; // critério do app: desvio de até 1,5 vez a faixa (70)
 const porId=Object.fromEntries(CANAIS.map(c=>[c.id,c]));
 const ORDEM=[];for(const l of"ed")for(const g of"mp")for(let i=1;i<=6;i++)ORDEM.push(g+i+l);
@@ -429,7 +445,13 @@ function telaExame(id,antId){
   const tabela=(cl,cab,linhas)=>h("div",{class:"rola"},h("table",{class:cl},h("thead",{},h("tr",{},cab.map(x=>h("th",{scope:"col"},x)))),h("tbody",{},linhas)));
   const semEA=p.implante==="sim",perfil=r.media>60?"Média acima de 60: use poucos pontos, com estímulo mais forte nos reguladores e leve nos demais. Ao tonificar, mantenha o estímulo suave.":r.media<40?"Média abaixo de 40: use estímulo fraco nos reguladores e mais forte nos demais.":"Média entre 40 e 60: siga o estímulo indicado para cada ação.";
   const nota=(...x)=>h("p",{class:"sec",style:"margin-top:8px;font-size:13.5px"},...x);
-  const secTrat=h("section",{},h("h2",{},"Prescrição de pontos"),trat.length?[
+  const fortes=trat.filter(x=>x.d>DISCRETA),comSinais=fortes.length?fortes:trat;
+  const secSinais=trat.length?h("section",{},h("h2",{},"Possíveis queixas associadas"),
+    tabela("trat sinais",["Canal","Situação","Queixas a investigar"],comSinais.map(({c,f,lado})=>{const[a,b]=SINAIS[c.id][f<0?"d":"e"];
+      return h("tr",{},h("td",{},h("b",{},c.sig)," "+c.nome),h("td",{},(f<0?"▼ Deficiência":"▲ Excesso")+", "+(lado==="direito e esquerdo"?"dois lados":lado)),h("td",{},h("b",{},a),a&&b?", "+b:b))})),
+    nota(h("b",{},"Em negrito: "),"sinais citados pelas duas fontes, Lobo (2021) e Athayde (Ryodoraku 2.0). Os demais aparecem em uma delas."+(fortes.length&&fortes.length<trat.length?" Canais com alteração discreta não entram nesta lista.":"")),
+    nota("São associações da literatura para orientar a conversa com o paciente. Não significam que a pessoa tenha esses sintomas ou uma doença, e não substituem avaliação médica. Dor no peito, falta de ar intensa ou sintomas súbitos exigem atendimento imediato.")):null;
+  const secTrat=h("section",{class:"presc"},h("h2",{},"Prescrição de pontos"),trat.length?[
     h("div",{class:"enxuta"},h("h3",{},"Sugestão enxuta: "+pl(enxuta.length,"ponto","pontos")+", "+pl(nAp(enxuta),"aplicação","aplicações")),
       tabela("trat",["Ordem","Ponto","Lado","Canal"],enxuta.map(({c,f,lado,d},i)=>h("tr",{},h("td",{},i+1),h("td",{},h("b",{},(f<0?"Tonificar ":"Dispersar ")+REG[c.id][f<0?0:1])),h("td",{},lado),h("td",{},c.nome+", "+(f<0?"deficiência":"excesso")+(d<=DISCRETA?(f<0?" discreta":" discreto"):""))))),
       trat.length>enxuta.length?h("p",{},"A lista completa tem "+pl(trat.length,"ponto","pontos")+" e "+pl(nAp(trat),"aplicação","aplicações")+". Segundo Lobo, ao tratar alguns canais, os demais tendem a se reequilibrar. Meça de novo após 3 a 4 dias, no mínimo, antes de escolher os próximos."):null),
@@ -455,6 +477,7 @@ function telaExame(id,antId){
       ant&&(ant.volt!==ex.volt||(!(ant.norm&&ex.norm)&&ant.ganho!==ex.ganho)||ant.tempo!==ex.tempo||(ant.pts===2)!==(ex.pts===2))?h("p",{style:"margin-top:10px"},h("b",{},"Atenção: "),"as duas sessões têm voltagem, tempo, calibração ou pontos de medição diferentes; os valores não são diretamente comparáveis."):null),
     h("section",{},h("div",{class:"leg"},h("span",{},h("i",{style:"background:var(--dir)"}),"Direito"),h("span",{},h("i",{style:"background:var(--esq)"}),"Esquerdo"),h("span",{},h("i",{style:"background:#dff0e4;border-top:2px solid #14663a"}),"Média e faixa"),ant?h("span",{},h("i",{style:"background:#1f2433;height:3px;vertical-align:4px"}),"Sessão de "+dt(ant.data)):null,h("span",{},"▲ acima  ▼ abaixo")),h("div",{class:"rola"},grafico(ex,r,ant))),
     h("section",{},h("div",{class:"rola"},tab),h("p",{class:"sec",style:"margin-top:10px;font-size:13.5px"},"D≠E: diferença entre os lados maior que 40. * valor digitado. Critério de média e faixa do RDK NKL. "+(cfg.ajOn?"Leituras com ajuste provisório de × "+num(cfg.aj)+" para aproximar do RDK. ":"")+"Apoio à avaliação; não é diagnóstico médico.")),
+    secSinais,
     secTrat,
     h("section",{class:"np"},h("h2",{},"Ajuste RDK (provisório)"),h("div",{class:"linha"},h("label",{class:"cx"},h("input",{type:"checkbox",checked:cfg.ajOn,onchange:ev=>{cfg.ajOn=ev.target.checked;gravaCfg();telaExame(id,antId)}}),"Aplicar ajuste"),
       campo("Fator",h("input",{type:"number",min:.5,max:1.5,step:.01,value:cfg.aj,style:"width:110px",onchange:ev=>{const x=+ev.target.value;if(x>=.5&&x<=1.5){cfg.aj=x;gravaCfg()}telaExame(id,antId)}}))),
@@ -501,10 +524,11 @@ function telaSobre(){
       h("p",{},"Pontos de medição, ordem, normalização, referências e pontos reguladores: Eliane Lobo, Diagnóstico Bioenergético Ryodoraku, 1ª edição, 2021."),
       h("p",{},"Pontos de harmonização e parâmetros de estímulo: Fabio B. Athayde, apostila do Curso de Eletrodiagnóstico em Acupuntura, Ryodoraku 2.0."),
       h("p",{},"Divergência entre as fontes: no canal do Rim, Lobo mede em R4 e Athayde em R5. O app usa R4."),
+      h("p",{},"Possíveis queixas por canal: resumo de Lobo e Athayde, sem os nomes de doenças."),
       h("p",{},"Figuras dos pontos: Claudia Focks, Guia prático de acupuntura, 2ª edição. Ficam protegidas pelo login do Guia Clínico."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.7.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.8.")));
 }
 /* ---------- rotas ---------- */
 const ir=r=>{if(location.hash===r)rota();else location.hash=r};
