@@ -14,7 +14,8 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--fundo);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
 header{background:#fff;border-bottom:1px solid var(--bd);padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;position:sticky;top:0;z-index:5}
-header>b{font-size:19px}
+.marca{display:flex;align-items:center;gap:9px;text-decoration:none;color:#1F0D5C}.marca span{font-size:19px;font-weight:650;letter-spacing:.04em}
+.login .topo{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:18px}.login .topo b{font-size:26px;color:#1F0D5C;letter-spacing:.05em;margin-top:10px}.login .topo small{font-size:11px;letter-spacing:.28em;color:var(--tx2);margin-top:6px;text-transform:uppercase}
 nav{display:flex;gap:4px;flex:1}
 nav a{padding:6px 12px;border-radius:8px;color:var(--tx2);text-decoration:none}
 nav a.at{background:#eeedfd;color:#3730a3;font-weight:600}
@@ -77,11 +78,12 @@ dialog{border:0;border-radius:14px;padding:22px;max-width:460px;box-shadow:0 20p
 section{border:0;padding:0;margin:0 0 12px;border-radius:0;break-inside:avoid}.rola{overflow:visible}.rola svg{min-width:0}table{font-size:11px}th,td{padding:2.5px 6px;font-size:11px}.nums b{font-size:17px}h1{font-size:19px}p.sec{font-size:10px!important}table{font-size:10px}th,td{padding:1.5px 6px;font-size:10px}section{margin:0 0 8px}.rola svg{max-height:88mm}.nums{gap:4px 22px}.nums div,.leg{font-size:10.5px}.leg i{width:10px;height:10px}.nums+p{margin-top:6px!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 @media print{section.presc{break-inside:auto}.presc tr,.enxuta{break-inside:avoid}.presc h3{break-after:avoid}.presc p,.enxuta p{font-size:11px;margin:4px 0}.enxuta{padding:6px 12px;margin:5px 0}.enxuta h3{font-size:14px;margin:0 0 3px}.presc h3{margin:8px 0 3px!important}.presc p.sec,.sinais~p.sec,section p.sec{margin:4px 0}}
 .fora header nav,.fora header .chip,.fora header button{display:none}.login{max-width:380px;margin:8vh auto 0}.login form{display:grid;gap:14px}.login label{display:grid;gap:4px}.login input{width:100%;box-sizing:border-box}
-@media(max-width:480px){header .chip{font-size:12px;padding:5px 8px}header button{padding:6px 10px;font-size:14px}}
+@media(max-width:480px){header{gap:6px 12px}header .chip{font-size:12px;padding:5px 8px}header button{padding:6px 10px;font-size:14px}.marca{gap:6px}.marca svg{width:24px;height:24px}.marca span{font-size:17px;letter-spacing:.02em}nav a{padding-left:8px;padding-right:8px}}
 </style>
 </head>
 <body>
-<header><b>Ryodoraku</b><nav><a href="#/">Pacientes</a><a href="#/backup">Backup</a><a href="#/sobre">Sobre</a></nav><span id="chip" class="chip" role="status">Aparelho desconectado</span><button id="con">Conectar</button><button id="sair">Sair</button></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="marca" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#1F0D5C"/><rect x="3" y="21.5" width="42" height="6" fill="#98CDE5" opacity=".38"/><path d="M8 30.5C14 30.5 16 15 24 15s10 18 16 18" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="15" r="3.4" fill="#CFE5C2"/></symbol></svg>
+<header><a class="marca" href="#/" aria-label="Ryodoraku, início"><svg width="30" height="30" aria-hidden="true"><use href="#marca"/></svg><span>Ryodoraku</span></a><nav><a href="#/">Pacientes</a><a href="#/backup">Backup</a><a href="#/sobre">Sobre</a></nav><span id="chip" class="chip" role="status">Aparelho desconectado</span><button id="con">Conectar</button><button id="sair">Sair</button></header>
 <main id="tela"></main>
 <div id="dica" hidden></div>
 <dialog id="dlg"></dialog>
@@ -537,9 +539,10 @@ function telaSobre(){
       h("p",{},"Divergência entre as fontes: no canal do Rim, Lobo mede em R4 e Athayde em R5. O app usa R4."),
       h("p",{},"Possíveis queixas por canal: resumo de Lobo e Athayde, sem os nomes de doenças."),
       h("p",{},"Figuras dos pontos: Claudia Focks, Guia prático de acupuntura, 2ª edição. Ficam protegidas pelo login do Guia Clínico."),
+      h("p",{},"Logo: círculo com a faixa fisiológica, o trajeto de um canal e o ponto de medição. Ryodoraku (良導絡) significa canais de boa condução elétrica."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.9.9.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.10.")));
 }
 /* ---------- acesso ---------- */
 // Barra a entrada no app. O código é público: aqui só há sal e derivação da senha, nunca a senha. Não cifra os dados guardados no navegador.
@@ -552,7 +555,8 @@ async function confere(us,se){
 }
 function telaLogin(){
   const u=h("input",{autocomplete:"username",autocapitalize:"none",spellcheck:"false",required:true}),s=h("input",{type:"password",autocomplete:"current-password",required:true}),av=h("p",{role:"alert",style:"margin:0;min-height:1.4em"}),bt=h("button",{class:"pri",type:"submit"},"Entrar");
-  tela(h("section",{class:"login"},h("h1",{},"Entrar"),h("form",{onsubmit:async ev=>{
+  const logo=document.createElementNS("http://www.w3.org/2000/svg","svg");logo.setAttribute("width",72);logo.setAttribute("height",72);logo.setAttribute("aria-hidden","true");logo.innerHTML='<use href="#marca"/>';
+  tela(h("section",{class:"login"},h("div",{class:"topo"},logo,h("b",{},"Ryodoraku"),h("small",{lang:"ja"},"良導絡 · ",h("span",{lang:"pt-BR"},"diagnóstico bioenergético"))),h("h1",{style:"font-size:19px"},"Entrar"),h("form",{onsubmit:async ev=>{
     ev.preventDefault();if(bt.disabled)return;bt.disabled=true;av.textContent="Conferindo...";let ok=false,erro="Usuário ou senha incorretos.";
     try{ok=await confere(u.value,s.value)}catch(e){erro="Não foi possível conferir a senha. Abra o app pelo endereço https."}
     if(ok){sessionStorage.setItem(CS,ACESSO.v);rota();return}
