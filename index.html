@@ -430,7 +430,9 @@ function enxugar(trat){
 function telaExame(id,antId){
   const ex=exa(id),p=ex&&pac(ex.pid);if(!p)return ir("#/");
   const r=calc(ex);if(!r.n)return ir("#/medir/"+id);
-  const outros=examesDe(p.id).filter(e=>e.id!==id&&calc(e).n),ant=outros.find(e=>e.id===antId),ra=ant&&calc(ant),V=vis(ex),VA=ant&&vis(ant);
+  const outros=examesDe(p.id).filter(e=>e.id!==id&&calc(e).n);
+  if(antId===undefined)antId=(outros.filter(e=>e.data<ex.data).sort((a,b)=>b.data.localeCompare(a.data))[0]||{}).id||""; // abre comparando com a sessão anterior; "" = nenhuma
+  const ant=outros.find(e=>e.id===antId),ra=ant&&calc(ant),V=vis(ex),VA=ant&&vis(ant);
   document.title="Ryodoraku - "+p.nome+" - "+new Date(ex.data).toLocaleDateString("pt-BR").replaceAll("/","-");
   const camp=(k,rot,a)=>campo(rot,h("input",{value:ex[k]||"",...a,onchange:ev=>{ex[k]=ev.target.value.trim();ex.mod=new Date().toISOString();gravar();imp.replaceChildren(...dados())}}));
   const dados=()=>[h("div",{class:"linpac"},[p.nome,p.nasc&&idade(p.nasc,ex.data),dt(ex.data)].filter(Boolean).join(" | ")),[ex.volt+" V",num(ex.tempo)+" s por ponto","ganho "+num(ex.ganho),cfg.ajOn&&"ajuste RDK × "+num(cfg.aj),ex.pa&&"PA "+ex.pa,ex.tp&&"paciente "+ex.tp+" °C",ex.ta&&"ambiente "+ex.ta+" °C",ex.peso&&ex.peso+" kg",ex.alt&&ex.alt+" m"].filter(Boolean).join(" | "),ex.obs?h("p",{style:"white-space:pre-wrap;margin-top:6px"},ex.obs):""];
@@ -543,7 +545,7 @@ function telaSobre(){
       h("p",{},"Logo: círculo com a faixa fisiológica, o trajeto de um canal e o ponto de medição. Ryodoraku (良導絡) significa canais de boa condução elétrica."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.10.1.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.10.2.")));
 }
 /* ---------- acesso ---------- */
 // Barra a entrada no app. O código é público: aqui só há sal e derivação da senha, nunca a senha. Não cifra os dados guardados no navegador.
