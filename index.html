@@ -78,7 +78,6 @@ section{border:0;padding:0;margin:0 0 12px;border-radius:0;break-inside:avoid}.r
 @media print{section.presc{break-inside:auto}.presc tr,.enxuta{break-inside:avoid}.presc h3{break-after:avoid}.presc p,.enxuta p{font-size:11px;margin:4px 0}.enxuta{padding:6px 12px;margin:5px 0}.enxuta h3{font-size:14px;margin:0 0 3px}.presc h3{margin:8px 0 3px!important}.presc p.sec,.sinais~p.sec,section p.sec{margin:4px 0}}
 .fora header nav,.fora header .chip,.fora header button{display:none}.login{max-width:380px;margin:8vh auto 0}.login form{display:grid;gap:14px}.login label{display:grid;gap:4px}.login input{width:100%;box-sizing:border-box}
 @media(max-width:480px){header .chip{font-size:12px;padding:5px 8px}header button{padding:6px 10px;font-size:14px}}
-.queixas{margin:0;line-height:1.55}@media print{.queixas{font-size:11px;line-height:1.5}}
 </style>
 </head>
 <body>
@@ -133,17 +132,6 @@ const SINAIS={
  p4:{e:["dor ou rigidez na coluna, dor de cabeça, queixas nos olhos","agitação ou oscilação de humor"],d:["rigidez na nuca, dor nas costas","dormência, peso ou fraqueza nas pernas, urina abundante"]},
  p5:{e:["irritabilidade, sonolência, falta de apetite, dor no trajeto do canal","gosto amargo na boca"],d:["","tontura, dor de cabeça, dor lombar, formigamento na lateral da perna"]},
  p6:{e:["desconforto no estômago, apetite aumentado","náusea, sono agitado"],d:["digestão lenta ou dor abdominal, diarreia, rosto inchado, desânimo",""]}};
-// UNE: sinais equivalentes ou compostos viram termos únicos. COBRE: o termo sai quando um dos indicados já está no texto.
-const UNE={"insônia com agitação":["insônia","agitação"],"irritação ou insônia":["irritabilidade","insônia"],"agitação ou ansiedade":["agitação","ansiedade"],"agitação ou oscilação de humor":["agitação","mudanças de humor"],"cansaço e desânimo":["cansaço","desânimo"],"pouca energia":["cansaço"],"pernas e pés frios":["pés frios"],"rigidez na nuca":["dor ou rigidez no pescoço"],"garganta inflamada":["dor de garganta"],"garganta ou língua seca":["garganta seca","língua seca"],"zumbido ou queixa auditiva":["zumbido","queixas auditivas"],"dormência":["dormência nas pernas"],"tontura ou náusea":["tontura","náusea"],"queixas do estômago":["desconforto no estômago"],"tristeza ou pesadelos":["tristeza","pesadelos"],"digestão lenta ou dor abdominal":["má digestão","dor abdominal"]};
-const COBRE={"alterações do sono":["insônia","sono agitado"],"pés frios":["extremidades frias"],"sensação de frio":["extremidades frias","pés frios"],"alterações ao urinar":["pouca urina ou dor ao urinar"],"rigidez nos ombros":["dor ou rigidez nos ombros","peso ou rigidez nos ombros"],"peso ou rigidez nos ombros":["dor ou rigidez nos ombros"],"alterações de pele":["acne ou coceira"],"dor nas costas":["dor ou rigidez na coluna"],"libido reduzida":["alterações da função sexual"],"memória fraca":["memória ou concentração reduzida"]};
-const juntar=l=>l.length<2?l.join(""):l.slice(0,-1).join(", ")+" e "+l[l.length-1];
-const maisDesviados=trat=>{const l=trat.filter(x=>SINAIS[x.c.id][x.f<0?"d":"e"][0]),k=l.filter(x=>x.d>DISCRETA);return(k.length?k:l).sort((a,b)=>b.d-a.d).slice(0,3)};
-function textoQueixas(trat){ // os 3 canais de maior desvio (critério do app), só sinais das duas fontes, sem repetir
-  const T="dor no trajeto do canal",s=new Set(),tr=new Set();
-  for(const{c,f}of maisDesviados(trat))for(const x of SINAIS[c.id][f<0?"d":"e"][0].split(", ").filter(Boolean)){if(x===T)tr.add(c.sig);(UNE[x]||[x]).forEach(y=>s.add(y))}
-  const l=[...s].filter(x=>!(COBRE[x]||[]).some(y=>s.has(y))).map(x=>x===T?(tr.size>1?"dor no trajeto dos canais ":"dor no trajeto do canal ")+[...tr].join("/"):x),q=juntar(l);
-  return q?q[0].toUpperCase()+q.slice(1)+".":"";
-}
 const DISCRETA=105; // critério do app: desvio de até 1,5 vez a faixa (70)
 const porId=Object.fromEntries(CANAIS.map(c=>[c.id,c]));
 const ORDEM=[];for(const l of"ed")for(const g of"mp")for(let i=1;i<=6;i++)ORDEM.push(g+i+l);
@@ -459,7 +447,10 @@ function telaExame(id,antId){
   const tabela=(cl,cab,linhas)=>h("div",{class:"rola"},h("table",{class:cl},h("thead",{},h("tr",{},cab.map(x=>h("th",{scope:"col"},x)))),h("tbody",{},linhas)));
   const semEA=p.implante==="sim";
   const nota=(...x)=>h("p",{class:"sec",style:"margin-top:8px;font-size:13.5px"},...x);
-  const queixas=textoQueixas(trat),secSinais=queixas?h("section",{},h("h2",{},"Possíveis queixas associadas"),h("p",{class:"queixas"},queixas)):null;
+  const fortes=trat.filter(x=>x.d>DISCRETA),comSinais=[...(fortes.length?fortes:trat)].sort((a,b)=>b.d-a.d);
+  const secSinais=trat.length?h("section",{},h("h2",{},"Possíveis queixas associadas"),
+    tabela("trat sinais",["Canal","Situação","Queixas a investigar"],comSinais.map(({c,f,lado})=>{const[a,b]=SINAIS[c.id][f<0?"d":"e"];
+      return h("tr",{},h("td",{},h("b",{},c.sig)," "+c.nome),h("td",{},(f<0?"▼ Deficiência":"▲ Excesso")+", "+(lado==="direito e esquerdo"?"dois lados":lado)),h("td",{},h("b",{},a),a&&b?", "+b:b))}))):null;
   const secTrat=h("section",{class:"presc"},h("h2",{},"Prescrição de pontos"),trat.length?[
     h("div",{class:"enxuta"},h("h3",{},"Sugestão enxuta: "+pl(enxuta.length,"ponto","pontos")+", "+pl(nAp(enxuta),"aplicação","aplicações")),
       tabela("trat",["Ordem","Ponto","Lado","Canal"],enxuta.map(({c,f,lado,d},i)=>h("tr",{},h("td",{},i+1),h("td",{},h("b",{},(f<0?"Tonificar ":"Dispersar ")+REG[c.id][f<0?0:1])),h("td",{},lado),h("td",{},c.nome+", "+(f<0?"deficiência":"excesso")+(d<=DISCRETA?(f<0?" discreta":" discreto"):""))))),
@@ -526,7 +517,7 @@ function telaSobre(){
       h("p",{},"Ganho: 200 (corrente máxima do aparelho) dividido pelo valor lido com os bastões encostados. É a mesma fórmula do RDK, com mínimo de 1."),
       h("p",{},"Ajuste RDK: fator provisório que multiplica as leituras para aproximá-las do RDK. Não faz parte do livro nem do RDK. Pode ser mudado ou desligado no fim da tela de resultado.")),
     h("section",{},h("h2",{},"Como ler as queixas e a prescrição"),
-      h("p",{},"Possíveis queixas: reúnem os sinais dos 3 canais com maior desvio em relação à média (critério do app), citados tanto por Lobo quanto por Athayde. A deficiência da Vesícula Biliar não tem sinal em comum nas duas fontes, por isso dá lugar ao canal seguinte. Alterações discretas só entram quando não há outras mais fortes. Sinais repetidos ou equivalentes aparecem uma vez só. Como cada canal traz os seus, pode haver sinais opostos, como insônia e sonolência. São associações da literatura para orientar a conversa, não um diagnóstico. Dor no peito, falta de ar intensa ou sintomas súbitos exigem atendimento imediato."),
+      h("p",{},"Possíveis queixas: um canal por linha, do maior para o menor desvio em relação à média. Em negrito, sinais citados por Lobo e Athayde; os demais aparecem em uma das fontes. Canais com alteração discreta só entram quando não há outras mais fortes. São associações da literatura para orientar a conversa, não um diagnóstico. Dor no peito, falta de ar intensa ou sintomas súbitos exigem atendimento imediato."),
       h("p",{},"Ordem da lista completa: primeiro as deficiências, depois os membros inferiores, os canais alterados dos dois lados e os maiores desvios. Trate só o lado alterado; não é preciso tratar todos os canais na mesma sessão."),
       h("p",{},"Harmonização: alternativa ao ponto regulador quando a alteração é discreta (em negrito), quando há dúvida sobre excesso ou deficiência, ou quando o ponto regulador incomoda o paciente."),
       h("p",{},"Intensidade do estímulo (Athayde): com média acima de 60, poucos pontos, estímulo mais forte nos reguladores e leve nos demais, mantendo suave a tonificação; com média abaixo de 40, estímulo fraco nos reguladores e mais forte nos demais. A média muda com o ajuste RDK."),
@@ -541,7 +532,7 @@ function telaSobre(){
       h("p",{},"Figuras dos pontos: Claudia Focks, Guia prático de acupuntura, 2ª edição. Ficam protegidas pelo login do Guia Clínico."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.9.7.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.9.8.")));
 }
 /* ---------- acesso ---------- */
 // Barra a entrada no app. O código é público: aqui só há sal e derivação da senha, nunca a senha. Não cifra os dados guardados no navegador.
