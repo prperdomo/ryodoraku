@@ -463,8 +463,8 @@ function telaExame(id,antId){
   const secTrat=h("section",{class:"presc"},h("h2",{},"Prescrição de pontos"),trat.length?[
     h("div",{class:"enxuta"},h("h3",{},"Sugestão enxuta: "+pl(enxuta.length,"ponto","pontos")+", "+pl(nAp(enxuta),"aplicação","aplicações")),
       tabela("trat",["Ordem","Ponto","Lado","Canal"],enxuta.map(({c,f,lado,d},i)=>h("tr",{},h("td",{},i+1),h("td",{},h("b",{},(f<0?"Tonificar ":"Dispersar ")+REG[c.id][f<0?0:1])),h("td",{},lado),h("td",{},c.nome+", "+(f<0?"deficiência":"excesso")+(d<=DISCRETA?(f<0?" discreta":" discreto"):""))))),
-      trat.length>enxuta.length?h("p",{},"A lista completa tem "+pl(trat.length,"ponto","pontos")+" e "+pl(nAp(trat),"aplicação","aplicações")+". Segundo Lobo, ao tratar alguns canais, os demais tendem a se reequilibrar. Meça de novo após 3 a 4 dias, no mínimo, antes de escolher os próximos."):null),
-    h("h3",{style:"font-size:15px;margin:14px 0 6px"},"Lista completa"),
+      trat.length>enxuta.length?h("p",{},"Segundo Lobo, ao tratar alguns canais, os demais tendem a se reequilibrar. Meça de novo após 3 a 4 dias, no mínimo, antes de escolher os próximos."):null),
+    h("h3",{style:"font-size:15px;margin:14px 0 6px"},"Lista completa: "+pl(trat.length,"ponto","pontos")+", "+pl(nAp(trat),"aplicação","aplicações")),
     tabela("trat",["Canal","Lado","Situação","Ponto regulador","Harmonização","Ponto-fonte"],trat.map(linhaTrat)),
     h("h3",{style:"font-size:15px;margin:16px 0 6px"},"Estímulo"),
     tabela("trat",["Ação","Agulha e moxa",...(semEA?[]:["Eletroacupuntura","Caneta monopolar"])],[
@@ -481,7 +481,7 @@ function telaExame(id,antId){
       outros.length?h("div",{class:"np",style:"margin-top:14px;max-width:340px"},campo("Comparar com",sel([["","Nenhuma sessão"],...outros.map(e=>[e.id,dt(e.data)+", "+e.volt+" V"])],antId||"",{onchange:ev=>telaExame(id,ev.target.value)}))):null,
       ant&&(ant.volt!==ex.volt||(!(ant.norm&&ex.norm)&&ant.ganho!==ex.ganho)||ant.tempo!==ex.tempo||(ant.pts===2)!==(ex.pts===2))?h("p",{style:"margin-top:10px"},h("b",{},"Atenção: "),"as duas sessões têm voltagem, tempo, calibração ou pontos de medição diferentes; os valores não são diretamente comparáveis."):null),
     h("section",{},h("div",{class:"leg"},h("span",{},h("i",{style:"background:var(--dir)"}),"Direito"),h("span",{},h("i",{style:"background:var(--esq)"}),"Esquerdo"),h("span",{},h("i",{style:"background:#dff0e4;border-top:2px solid #14663a"}),"Média e faixa"),ant?h("span",{},h("i",{style:"background:#1f2433;height:3px;vertical-align:4px"}),"Sessão de "+dt(ant.data)):null,h("span",{},"▲ acima  ▼ abaixo")),h("div",{class:"rola"},grafico(ex,r,ant))),
-    h("section",{},h("div",{class:"rola"},tab),h("p",{class:"sec",style:"margin-top:10px;font-size:13.5px"},"D≠E: diferença entre os lados maior que 40. * valor digitado. Critério de média e faixa do RDK NKL. "+(cfg.ajOn?"Leituras com ajuste provisório de × "+num(cfg.aj)+" para aproximar do RDK. ":"")+"Apoio à avaliação; não é diagnóstico médico.")),
+    h("section",{},h("div",{class:"rola"},tab)),
     secSinais,
     secTrat,
     h("section",{class:"np"},h("h2",{},"Ajuste RDK (provisório)"),h("div",{class:"linha"},h("label",{class:"cx"},h("input",{type:"checkbox",checked:cfg.ajOn,onchange:ev=>{cfg.ajOn=ev.target.checked;gravaCfg();telaExame(id,antId)}}),"Aplicar ajuste"),
@@ -524,6 +524,7 @@ function telaSobre(){
       h("p",{},"Faixa fisiológica: 7 mm acima e 7 mm abaixo da média no gráfico. No app, são 70 unidades numa escala de 0 a 1000 própria de cada canal, como no RDK."),
       h("p",{},"D≠E: diferença maior que 40 entre os lados. É o limite do RDK; o livro não define um número."),
       h("p",{},"Ganho: 200 (corrente máxima do aparelho) dividido pelo valor lido com os bastões encostados. É a mesma fórmula do RDK, com mínimo de 1."),
+      h("p",{},"Na tabela do resultado: * indica valor digitado, e D≠E, diferença maior que 40 entre os lados. O app é apoio à avaliação, não diagnóstico médico."),
       h("p",{},"Ajuste RDK: fator provisório que multiplica as leituras para aproximá-las do RDK. Não faz parte do livro nem do RDK. Pode ser mudado ou desligado no fim da tela de resultado.")),
     h("section",{},h("h2",{},"Como ler as queixas e a prescrição"),
       h("p",{},"Possíveis queixas: um canal por linha, do maior para o menor desvio em relação à média. Em negrito, sinais citados por Lobo e Athayde; os demais aparecem em uma das fontes. Canais com alteração discreta só entram quando não há outras mais fortes. São associações da literatura para orientar a conversa, não um diagnóstico. Dor no peito, falta de ar intensa ou sintomas súbitos exigem atendimento imediato."),
@@ -542,7 +543,7 @@ function telaSobre(){
       h("p",{},"Logo: círculo com a faixa fisiológica, o trajeto de um canal e o ponto de medição. Ryodoraku (良導絡) significa canais de boa condução elétrica."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.10.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.10.1.")));
 }
 /* ---------- acesso ---------- */
 // Barra a entrada no app. O código é público: aqui só há sal e derivação da senha, nunca a senha. Não cifra os dados guardados no navegador.
