@@ -246,9 +246,15 @@ function botaoExcluir(ex,antes){return h("button",{class:"per",onclick:async()=>
 function novaSessao(pid){const a=new Date().toISOString(),e={id:novoId(),pid,data:a,mod:a,volt:cfg.volt,tempo:cfg.tempo,ganho:1,norm:false,pts:3,v:{},man:{}};db.exames.push(e);if(gravar())ir("#/medir/"+e.id)}
 /* ---------- medição ---------- */
 let giro=0;
+// Rola só o necessário para o ponto atual aparecer, descontando o cabeçalho fixo.
+function mostrar(b){
+  if(!b||!b.isConnected)return;const r=b.getBoundingClientRect(),cima=document.querySelector("header").getBoundingClientRect().bottom+12,baixo=innerHeight-12;
+  const d=r.top<cima?r.top-cima:r.bottom>baixo?r.bottom-baixo:0;
+  if(d)scrollBy({top:d,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
 function telaMedir(id){
   const ex=exa(id),p=ex&&pac(ex.pid);if(!p)return ir("#/");
-  const meu=++giro;let ativo=false,at=ORDEM.find(k=>!(ex.v[k]>0))||ORDEM[0],trava=null;
+  const meu=++giro;let ativo=false,at=ORDEM.find(k=>!(ex.v[k]>0))||ORDEM[0],trava=null,visto=at;
   const salvar=()=>{ex.mod=new Date().toISOString();return gravar()};
   const tPonto=h("div",{class:"ponto"}),tLocal=h("p",{class:"sec"}),tValor=h("div",{class:"valor"},"--"),tFase=h("div",{class:"fase",role:"status"}),barra=h("div"),cont=h("span",{class:"sec"}),cels=h("div",{class:"cels"});
   const bIni=h("button",{class:"pri",onclick:()=>ativo?parar():iniciar()}),bRes=h("a",{class:"bt",href:"#/exame/"+id},"Ver resultado");
@@ -265,7 +271,8 @@ function telaMedir(id){
     tLocal.textContent=ptDe(c,ex)!==c.pt?"Sessão da versão 1.1: siga no ponto "+ptDe(c,ex)+" ou inicie uma nova sessão.":(at[0]==="m"?"Mão ":"Pé ")+(at[0]==="m"?(at[2]==="d"?"direita":"esquerda"):ladoTx[at[2]])+": "+c.local+".";
     cont.textContent=n+" de 24 pontos";bIni.textContent=ativo?"Pausar leitura":"Iniciar leitura";const liv=dev&&p.implante!=="sim",pronto=ex.norm||n>0;bIni.hidden=!ativo&&!pronto;bIni.disabled=!liv;bNorm.hidden=ativo||n>0;bNorm.disabled=!liv;bNorm.className=pronto?"":"pri";bNorm.textContent=ex.norm?"Normalizar de novo":"Normalizar";
     sV.disabled=sT.disabled=iG.disabled=ativo||n>0;bRes.hidden=!n;bRes.className="bt"+(n===24?" pri":"");
-    cels.replaceChildren(h("b",{},"Ponto"),h("b",{},"Direito"),h("b",{},"Esquerdo"),...CANAIS.flatMap(c=>[h("button",{class:"pt","aria-label":"Ver a figura do ponto "+ptDe(c,ex),onclick:()=>figura(c)},ptDe(c,ex)),...["d","e"].map(l=>{const k=c.id+l;return h("button",{class:k===at?"at":"","aria-label":nomePt(k)+(ex.v[k]?": "+V[k]:": sem valor"),onclick:()=>{at=k;fase="soltar";ini=0;pinta()}},ex.v[k]>0?V[k]+(ex.man[k]?"*":""):"--")})]));
+    cels.replaceChildren(h("b",{},"Ponto"),h("b",{},"Direito"),h("b",{},"Esquerdo"),...CANAIS.flatMap(c=>[h("button",{class:"pt","aria-label":"Ver a figura do ponto "+ptDe(c,ex),onclick:()=>figura(c)},ptDe(c,ex)),...["d","e"].map(l=>{const k=c.id+l;return h("button",{class:k===at?"at":"","data-k":k,"aria-label":nomePt(k)+(ex.v[k]?": "+V[k]:": sem valor"),onclick:()=>{at=k;fase="soltar";ini=0;pinta()}},ex.v[k]>0?V[k]+(ex.man[k]?"*":""):"--")})]));
+    if(at!==visto){visto=at;requestAnimationFrame(()=>mostrar(cels.querySelector("button.at")))}
     if(!ativo){tFase.textContent=p.implante==="sim"?"Leitura bloqueada por implante eletrônico":dev?(ex.norm||calc(ex).n?"Pronto para iniciar":"Encoste o bastão de leitura no de apoio e clique em Normalizar"):"Conecte o aparelho ou digite os valores";tValor.textContent="--";barra.style.width=0}
   }
   function registra(v,manual){
@@ -334,7 +341,7 @@ function telaMedir(id){
   }
   function parar(){ativo=lendo=false;if(trava){trava.release().catch(()=>{});trava=null}if(meu===giro)pinta()}
   saiu=()=>{if(meu===giro&&!ativo)pinta()};
-  const f=h("form",{class:"linha",onsubmit:ev=>{ev.preventDefault();const v=Math.trunc(+man.value);if(v>=1&&v<=255){registra(v,true);man.value="";fase="soltar";pinta();man.focus()}}},man,h("button",{},"Gravar valor digitado"));
+  const f=h("form",{class:"linha",onsubmit:ev=>{ev.preventDefault();const v=Math.trunc(+man.value);if(v>=1&&v<=255){registra(v,true);man.value="";fase="soltar";pinta();man.focus({preventScroll:true})}}},man,h("button",{},"Gravar valor digitado"));
   pinta();
   tela(h("div",{class:"linha entre"},h("div",{},h("h1",{},p.nome),h("span",{class:"sec"},"Sessão de "+dt(ex.data)+"  "),cont),h("div",{class:"linha"},bRes,h("a",{class:"bt",href:"#/p/"+p.id},"Sair"))),
     h("div",{class:"medir"},h("section",{},tPonto,tLocal,tApoio,tValor,h("div",{class:"trilho"},barra),tFase,h("div",{class:"linha",style:"justify-content:center;margin:14px 0"},bNorm,bIni,h("button",{onclick:()=>{const i=ORDEM.indexOf(at);at=ORDEM[(i+23)%24];fase="soltar";pinta()}},"Anterior"),h("button",{onclick:()=>{const i=ORDEM.indexOf(at);at=ORDEM[(i+1)%24];fase="soltar";pinta()}},"Próximo")),f),
@@ -532,7 +539,7 @@ function telaSobre(){
       h("p",{},"Figuras dos pontos: Claudia Focks, Guia prático de acupuntura, 2ª edição. Ficam protegidas pelo login do Guia Clínico."),
       h("p",{},"Escala de cada canal e limite D≠E: programa RDK NKL 1.0."),
       h("p",{},"Método original: ",h("a",{href:"https://www.qsl.net/hg5acx/ryodog.html"},"General Therapy by Ryodoraku"),"."),
-      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.9.8.")));
+      h("p",{class:"sec"},"App independente, sem vínculo com a NKL nem com a autora. Versão 1.9.9.")));
 }
 /* ---------- acesso ---------- */
 // Barra a entrada no app. O código é público: aqui só há sal e derivação da senha, nunca a senha. Não cifra os dados guardados no navegador.
